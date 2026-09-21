@@ -264,6 +264,24 @@ Modelos STT, traducción, FAST/STABLE, overlay, multi-tab completo, empaquetado/
 
 **RIESGOS O HIPÓTESIS todavía no verificadas:** que `video:false` + audio-only baste en todos los sitios (si falla, será `getUserMedia-failed` visible en TEST-01); que el SW dormido + heartbeat 2s sea suficiente en estabilidad 5min; `shared/*.js` en `dist/` siguen siendo módulos ES pero ningún entry los importa en runtime (inocuos; se eliminarán con bundler futuro si procede).
 
+## Anexo — Corrección race condition en confirmación START
+
+**OBSERVACIÓN:** Con la captura y el WebSocket funcionando (Echo recibió conexiones reales: `conexion #1 … chunks=56 bytes=918756`, `conexion #2 … chunks=69 bytes=1131644`), la UI permanecía en `STARTING` con `Disconnected / Bytes: 0 / Chunks: 0` y a los 12s pasaba a `start-timeout`.
+
+**EVIDENCIA:** Logs del Echo Server citados en el enunciado + `START_TIMEOUT_MS = 12000` en `src/service-worker.ts` + espejo del popup en 0 (el SW nunca resolvió la Promise de START, por lo que nunca publicó el espejo del offscreen).
+
+**CAUSA CONFIRMADA:** En `handleStart()`, `pendingStart = { requestId, timer }` se registraba sin `resolve/reject`, y estos se asignaban (`pendingStart.resolve = resolve`) DESPUÉS de `sendToOffscreen({type:'start-capture',...})`. Un `offscreen-status CAPTURING` (u `offscreen-error`) procesado antes de esa asignación encontraba `pendingStart.resolve === undefined`, perdía la resolución y el timeout disparaba `start-timeout` con la captura ya activa. Además el executor era `new Promise(async ...)` (anti-patrón: excepciones y orden menos predecibles).
+
+**CORRECCIÓN (solo orden de lifecycle, sin cambios de arquitectura):**
+- `pendingStart` tipado con `resolve/reject` (se eliminan los casts `as any`).
+- Executor síncrono: registra `timer + {requestId, timer, resolve, reject}` ANTES de cualquier `await` (`getActiveTabId`, `ensureOffscreen`, `getMediaStreamId`) y del `sendToOffscreen`. Flujo resultante: crear Promise → registrar resolve/reject → tab → offscreen → streamId → enviar start-capture → esperar CAPTURING.
+- El trabajo asíncrono vive en un `void (async () => {...})()` interno; el `catch` solo limpia `pendingStart` si sigue siendo de este `requestId`.
+- Sin autoreload, sin reintentos, sin sleeps, sin cambios de timeout (12s intacto), permisos, WebSocket, STT ni dependencias.
+
+**VALIDACIÓN:**
+- Automática: `npm run check` PASS, `npm run build` PASS (`classic OK`), `node --check dist/service-worker.js` exit 0. Diff: solo `src/service-worker.ts` (+ este anexo).
+- Manual (operador, pendiente): TEST-01 recargar y verificar registro SW; TEST-02 START → `CAPTURING/Connected/Bytes>0/Chunks>0` + chunks en Echo; TEST-03 60s de crecimiento; TEST-04 STOP → `IDLE/Disconnected` sin `start-timeout/stop-timeout`; TEST-05 3 ciclos sin recargar; TEST-06 datos reales en Echo durante CAPTURING.
+
 ## Recomendación para la siguiente fase
 
 **RECOMENDACIÓN:** No iniciar FASE STT. Siguiente paso único: el operador humano ejecuta TEST-01–10 + 5min estabilidad siguiendo §Pruebas manuales (con `server/echo_server.py` corriendo y `dist/` cargado como unpacked), anota `bytes/chunks/errores/CPU-RAM` y devuelve log; solo con TEST-01–04 PASS se declara PoC-0 PASS y se autoriza FASE 2 (diseño `AudioWorklet` PCM 16kHz + conexión a STT real).

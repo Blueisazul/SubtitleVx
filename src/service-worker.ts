@@ -51,7 +51,7 @@ let mirror: Pick<StatusSnapshot, "wsConnected" | "bytesSent" | "chunksSent" | "s
   chunksSent: 0,
   streamMime: "",
 };
-let pendingStart: { requestId: string; timer: any } | null = null;
+let pendingStart: { requestId: string; timer: any; resolve: (v: StatusSnapshot) => void; reject: (e: any) => void } | null = null;
 let pendingStop: { requestId: string; timer: any; resolve: (v: StatusSnapshot) => void } | null = null;
 
 function snapshot(): StatusSnapshot {
@@ -120,42 +120,48 @@ async function handleStart(): Promise<StatusSnapshot> {
   mirror = { wsConnected: false, bytesSent: 0, chunksSent: 0, streamMime: "" };
   const requestId = "req-" + Date.now() + "-" + Math.floor(Math.random() * 1e6);
 
-  return new Promise<StatusSnapshot>(async (resolve, reject) => {
+  // Orden garantizado: la Promise registra timer + resolve/reject en pendingStart
+  // de forma síncrona ANTES de cualquier await o envío a offscreen. Así un
+  // offscreen-status/offscreen-error (incluido uno inmediato) siempre encuentra
+  // pendingStart.resolve definido y no se pierde la resolución.
+  return new Promise<StatusSnapshot>((resolve, reject) => {
     const timer = setTimeout(() => {
       pendingStart = null;
       setState("ERROR", "start-timeout");
       resolve(snapshot());
     }, START_TIMEOUT_MS);
-    pendingStart = { requestId, timer };
+    pendingStart = { requestId, timer, resolve, reject };
 
-    try {
-      const activeTabId = await getActiveTabId();
-      tabId = activeTabId;
-      startedAt = Date.now();
-      await ensureOffscreen();
-      const streamId: string = await chrome.tabCapture.getMediaStreamId({
-        targetTabId: activeTabId,
-      });
-      sendToOffscreen({
-        target: "offscreen",
-        type: "start-capture",
-        streamId,
-        tabId: activeTabId,
-        wsUrl: WS_URL,
-        timesliceMs: TIMESLICE_MS,
-        requestId,
-      });
-      // La resolución llega vía onMessage offscreen-status CAPTURING.
-      // Guardamos resolve/reject en closure mediante pendingStart ampliado:
-      (pendingStart as any).resolve = resolve;
-      (pendingStart as any).reject = reject;
-    } catch (e: any) {
-      if (pendingStart) clearTimeout(pendingStart.timer);
-      pendingStart = null;
-      const msg = e && e.message ? String(e.message) : String(e);
-      setState("ERROR", msg);
-      resolve(snapshot());
-    }
+    void (async () => {
+      try {
+        const activeTabId = await getActiveTabId();
+        tabId = activeTabId;
+        startedAt = Date.now();
+        await ensureOffscreen();
+        const streamId: string = await chrome.tabCapture.getMediaStreamId({
+          targetTabId: activeTabId,
+        });
+        sendToOffscreen({
+          target: "offscreen",
+          type: "start-capture",
+          streamId,
+          tabId: activeTabId,
+          wsUrl: WS_URL,
+          timesliceMs: TIMESLICE_MS,
+          requestId,
+        });
+        // La resolución llega vía onMessage offscreen-status CAPTURING.
+        // pendingStart.resolve ya está registrado (ver nota arriba).
+      } catch (e: any) {
+        if (pendingStart && pendingStart.requestId === requestId) {
+          clearTimeout(pendingStart.timer);
+          pendingStart = null;
+        }
+        const msg = e && e.message ? String(e.message) : String(e);
+        setState("ERROR", msg);
+        resolve(snapshot());
+      }
+    })();
   });
 }
 
@@ -230,7 +236,7 @@ chrome.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: any)
         lastError = st.lastError;
         if (pendingStart) {
           clearTimeout(pendingStart.timer);
-          const r: any = (pendingStart as any).resolve;
+          const r = pendingStart.resolve;
           pendingStart = null;
           setState("ERROR", lastError);
           if (r) r(snapshot());
@@ -259,7 +265,7 @@ chrome.runtime.onMessage.addListener((msg: any, _sender: any, sendResponse: any)
       // offscreen-status
       if (st.state === "CAPTURING" && pendingStart) {
         clearTimeout(pendingStart.timer);
-        const r: any = (pendingStart as any).resolve;
+        const r = pendingStart.resolve;
         pendingStart = null;
         setState("CAPTURING");
         startedAt = st.startedAt;

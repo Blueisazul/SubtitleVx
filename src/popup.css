@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; width: 240px; margin: 12px; color: #111; }
+h1 { font-size: 16px; margin: 0; }
+.sub { font-size: 11px; color: #555; margin: 2px 0 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+button { flex: 1; padding: 8px; cursor: pointer; }
+dl { display: grid; grid-template-columns: 80px 1fr; gap: 2px 8px; font-size: 12px; margin: 0; }
+dt { color: #555; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }

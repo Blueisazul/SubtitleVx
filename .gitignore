@@ -1,0 +1,21 @@
+# deps
+node_modules/
+# build output (local artifact for Load unpacked, reproducible via npm run build)
+dist/
+# python
+.venv/
+__pycache__/
+*.pyc
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+# temp / logs
+*.log
+*.tmp
+# never commit audio or secrets
+*.wav
+*.mp3
+*.webm
+*.ogg
+.env

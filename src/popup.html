@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="./popup.css" />
+  <title>SubtitleVx PoC-0</title>
+</head>
+<body>
+  <h1>SubtitleVx</h1>
+  <p class="sub">PoC-0 · captura + echo (sin STT)</p>
+  <div class="row">
+    <button id="btnStart">START</button>
+    <button id="btnStop">STOP</button>
+  </div>
+  <dl>
+    <dt>Estado</dt><dd id="stState">IDLE</dd>
+    <dt>Conexión</dt><dd id="stConn">Disconnected</dd>
+    <dt>Captura</dt><dd id="stCap">Idle</dd>
+    <dt>Bytes</dt><dd id="stBytes">0</dd>
+    <dt>Chunks</dt><dd id="stChunks">0</dd>
+    <dt>Error</dt><dd id="stErr">—</dd>
+  </dl>
+  <script src="./popup.js"></script>
+</body>
+</html>

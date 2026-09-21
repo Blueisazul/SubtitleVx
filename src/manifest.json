@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "SubtitleVx PoC-0",
+  "version": "0.1.0",
+  "description": "PoC-0: tab capture + loopback + WebSocket echo (no STT).",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SubtitleVx PoC-0"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "permissions": ["tabCapture", "offscreen", "activeTab", "tabs"]
+}

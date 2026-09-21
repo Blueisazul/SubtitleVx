@@ -48,8 +48,21 @@ function listDist() {
   console.log(" dist:\n - " + out.join("\n - "));
 }
 
+function assertClassic() {
+  // El SW y los scripts cargados vía <script src> son clásicos (manifest sin
+  // "type": "module"). Cualquier import/export a nivel superior rompería el
+  // registro con `Unexpected token 'export'` (status 15).
+  for (const f of ["service-worker.js", "offscreen.js", "popup.js"]) {
+    const src = readFileSync(join(DIST, f), "utf8");
+    const bad = src.split("\n").find((l) => /^\s*(export|import)\b/.test(l));
+    if (bad) throw new Error(f + " contiene sintaxis de modulo ES: " + bad.trim());
+  }
+  console.log(" classic OK: sin import/export en SW/offscreen/popup");
+}
+
 sh("npx tsc -p tsconfig.json");
 copyStatic();
 validateManifest();
+assertClassic();
 listDist();
 console.log(" build PoC-0 OK");

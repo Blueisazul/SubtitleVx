@@ -1,14 +1,39 @@
 // SubtitleVx PoC-0 — Service Worker (MV3).
 // Responsabilidad: máquina de estados + getMediaStreamId (gesto usuario) + orquestar offscreen.
 // No toca DOM ni audio. No STT.
-
-import type { CaptureState, StatusSnapshot } from "./shared/types.js";
-import type {
-  OffscreenToSwMessage,
-  PopupToSwMessage,
-} from "./shared/messages.js";
+// Script clásico: todo el fichero vive dentro de esta IIFE para no fugar al
+// scope global (tsc compila todas las entradas juntas y colisionaría) y para
+// garantizar salida sin import/export.
+(() => {
 
 // `chrome` proviene de src/chrome.d.ts (MV3, sin @types/chrome para PoC mínimo).
+// NOTA PoC-0 (SW clásico): sin imports/exports en este archivo. TypeScript genera
+// `export {};` para todo fichero que contiene import/export aunque sea `import type`,
+// y el manifest declara el SW como script clásico (sin `"type": "module"`), por lo
+// que Chrome lo parsea como clásico y falla con `Unexpected token 'export'`
+// (registration status 15). Los tipos canónicos viven en shared/*.ts; aquí se
+// duplican localmente a propósito hasta que una fase futura justifique un bundler.
+type CaptureState = "IDLE" | "STARTING" | "CAPTURING" | "STOPPING" | "ERROR";
+interface StatusSnapshot {
+  state: CaptureState;
+  wsConnected: boolean;
+  bytesSent: number;
+  chunksSent: number;
+  tabId: number | null;
+  streamMime: string;
+  lastError: string | null;
+  startedAt: number | null;
+  updatedAt: number;
+}
+type PopupToSwMessage =
+  | { target: "service-worker"; type: "start" }
+  | { target: "service-worker"; type: "stop" }
+  | { target: "service-worker"; type: "get-status" };
+type OffscreenToSwMessage = {
+  target: "service-worker";
+  type: "offscreen-status" | "offscreen-error";
+  status: StatusSnapshot;
+};
 
 const WS_URL = "ws://127.0.0.1:8765";
 const TIMESLICE_MS = 1000;
@@ -275,3 +300,4 @@ chrome.tabs.onRemoved.addListener((closedId: number) => {
     if (state === "CAPTURING") setState("ERROR", "tab-closed");
   }
 });
+})();

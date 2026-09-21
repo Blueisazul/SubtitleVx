@@ -2,9 +2,25 @@
 // Responsabilidad: getUserMedia(tab) + loopback audible + MediaRecorder -> WebSocket.
 // Sin STT. Sin almacenamiento. Limpieza idempotente.
 
-import type { CaptureState, StatusSnapshot } from "./shared/types.js";
-
-// `chrome` proviene de src/chrome.d.ts. MediaRecorder tipado como any para PoC (sin lib DOM completa de capturas).
+// `chrome` proviene de src/chrome.d.ts. MediaRecorder usa el tipo DOM global.
+// NOTA PoC-0 (script clásico vía <script src>): sin imports/exports en este
+// archivo. Ver comentario equivalente en service-worker.ts: `import type`
+// provoca `export {};` y el documento lo carga como script clásico.
+// Tipos canónicos en shared/types.ts; duplicado local mínimo a propósito.
+// Script clásico: todo el fichero vive dentro de esta IIFE (ver service-worker.ts).
+(() => {
+type CaptureState = "IDLE" | "STARTING" | "CAPTURING" | "STOPPING" | "ERROR";
+interface StatusSnapshot {
+  state: CaptureState;
+  wsConnected: boolean;
+  bytesSent: number;
+  chunksSent: number;
+  tabId: number | null;
+  streamMime: string;
+  lastError: string | null;
+  startedAt: number | null;
+  updatedAt: number;
+}
 
 let mediaStream: any = null;
 let audioCtx: AudioContext | null = null;
@@ -253,3 +269,4 @@ chrome.runtime.onMessage.addListener((msg: any, _sender: any, _sendResponse: any
   })();
   return false;
 });
+})();

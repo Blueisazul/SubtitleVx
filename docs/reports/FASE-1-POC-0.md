@@ -239,6 +239,31 @@ Modelos STT, traducción, FAST/STABLE, overlay, multi-tab completo, empaquetado/
 
 **CONCLUSIÓN:** **PoC-0 = BLOCKED pendiente validación manual.** Cumple CAP-08/09/10; CAP-01–06 requieren TEST-01–10 con YouTube + Developer Mode manual. No avanzar a STT/WhisperLiveKit/traducción hasta entonces (regla §30).
 
+## Anexo — Corrección Service Worker clásico (`export {}`)
+
+**OBSERVACIÓN:** Al cargar `dist/` como unpacked, Chrome reportó `Service worker registration failed. Status code: 15` con `Uncaught SyntaxError: Unexpected token 'export'` en `dist/service-worker.js:277`, cuya última línea era `export {};`. El `manifest.json` declara el SW como script clásico (sin `"type": "module"`). El mismo `export {};` existía en `dist/offscreen.js:291` (también cargado como clásico vía `<script src>`); `dist/popup.js` no lo tenía.
+
+**EVIDENCIA:** `Get-Content dist/service-worker.js -Tail 5` → `export {};`; `Select-String ^\s*export` → coincidencias solo en `service-worker.js`, `offscreen.js` y `shared/*.js`; `src/popup.ts` (único entry sin imports) compilaba sin `export` — prueba de contraste.
+
+**CAUSA CONFIRMADA:** `src/service-worker.ts` y `src/offscreen.ts` contenían `import type {...} from "./shared/..."`. Aunque los imports son solo de tipos y se borran en la emisión, TypeScript con `"module": "ES2020"` trata el fichero fuente como módulo y emite `export {};` para preservar el registro de módulo. Chrome parsea el SW como script clásico (manifest sin `"type": "module"`) y rechaza el token `export`. No se resolvió con `"type": "module"` porque no existen imports/exports reales en runtime que lo requieran.
+
+**CAMBIO REALIZADO (mínimo, sin tocar lógica ni permisos):**
+- `src/service-worker.ts` / `src/offscreen.ts`: eliminados los `import type`; tipos duplicados localmente (idéntica forma; canónicos siguen en `shared/*.ts` para una fase futura con bundler) + IIFE que envuelve cada fichero. La IIFE fue necesaria porque, al dejar de ser módulos, tsc compila todas las entradas en un mismo scope global y colisionaban (`CaptureState`, `tabId`, `snapshot`, etc.); la IIFE restaura el aislamiento sin cambiar semántica (cada entry corre en su propio contexto en Chrome igualmente).
+- `scripts/build.mjs`: guardia `assertClassic()` que falla el build si `service-worker.js`/`offscreen.js`/`popup.js` contienen líneas `import`/`export` a nivel superior.
+- Sin cambios en: permisos del manifest, `chrome.tabCapture`, offscreen, `AudioContext` loopback, `MediaRecorder`, WebSocket, servidor Echo, máquina de estados, lifecycle START/STOP, STT/traducción.
+
+**VALIDACIÓN AUTOMÁTICA (EVIDENCIA):**
+- `npm run check` → PASS (0 errores; en el proceso se detectaron y corrigieron colisiones de scope global TS2300/TS2451/TS2393 vía IIFE).
+- `npm run build` → PASS (`manifest OK`, `classic OK: sin import/export en SW/offscreen/popup`).
+- `node --check dist/service-worker.js|offscreen.js|popup.js` → exit 0 en los tres.
+- `Select-String ^\s*(export|import)` en los tres entries → sin coincidencias; cola de `dist/service-worker.js` termina en `})();`.
+
+**VALIDACIÓN MANUAL:** PENDIENTE por operador humano — recargar desde `chrome://extensions` y verificar registro del SW sin `status 15` ni `Unexpected token 'export'`, sin nuevos errores de inicialización. No ejecutar STT/traducción.
+
+**NUEVOS ERRORES:** Ninguno runtime conocido. Compilación: solo las colisiones intermedias descritas, ya resueltas.
+
+**RIESGOS O HIPÓTESIS todavía no verificadas:** que `video:false` + audio-only baste en todos los sitios (si falla, será `getUserMedia-failed` visible en TEST-01); que el SW dormido + heartbeat 2s sea suficiente en estabilidad 5min; `shared/*.js` en `dist/` siguen siendo módulos ES pero ningún entry los importa en runtime (inocuos; se eliminarán con bundler futuro si procede).
+
 ## Recomendación para la siguiente fase
 
 **RECOMENDACIÓN:** No iniciar FASE STT. Siguiente paso único: el operador humano ejecuta TEST-01–10 + 5min estabilidad siguiendo §Pruebas manuales (con `server/echo_server.py` corriendo y `dist/` cargado como unpacked), anota `bytes/chunks/errores/CPU-RAM` y devuelve log; solo con TEST-01–04 PASS se declara PoC-0 PASS y se autoriza FASE 2 (diseño `AudioWorklet` PCM 16kHz + conexión a STT real).

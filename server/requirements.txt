@@ -1,0 +1,2 @@
+# PoC-0: solo WebSocket Echo. Licencia BSD-3-Clause (compatible, sin copyleft).
+websockets>=14.0,<16.0

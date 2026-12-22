@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>SubtitleVx MV3 Moonshine gate (manual)</title>
+  <style>
+    body { font-family: monospace; max-width: 900px; margin: 2em auto; }
+    #log { white-space: pre-wrap; background: #111; color: #0d0; padding: 1em; min-height: 200px; }
+  </style>
+</head>
+<body>
+  <h1>MV3 Compatibility Gate — Moonshine (prueba manual, sin inline scripts por CSP)</h1>
+  <pre id="log">abrir como chrome-extension://&lt;id&gt;/moonshine-mv3-test.html?auto=1&amp;arch=TinyStreaming&amp;lang=en&amp;sample=en-30s&amp;chunkMs=500</pre>
+  <pre id="stt-json"></pre>
+  <script type="importmap">
+  {"imports": {
+    "@moonshine-ai/moonshine-wasm": "./vendor/moonshine/index.js"
+  }}
+  </script>
+  <script type="module" src="./moonshine-mv3-env.js"></script>
+</body>
+</html>

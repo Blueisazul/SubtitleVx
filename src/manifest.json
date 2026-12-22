@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SubtitleVx",
+  "version": "1.0.0",
+  "description": "SubtitleVx v1 candidate: tab capture + local EN STT + EN-ES translation (fresh session). Local-first, no cloud.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SubtitleVx"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "permissions": ["tabCapture", "offscreen", "activeTab", "scripting"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none';"
+  }
+}

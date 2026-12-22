@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>SubtitleVx PoC-1C E2E control</title>
+  <style>
+    body { font-family: monospace; max-width: 900px; margin: 2em auto; }
+    #log { white-space: pre-wrap; background: #111; color: #0d0; padding: 1em; min-height: 200px; }
+  </style>
+</head>
+<body>
+  <h1>PoC-1C — tabCapture → Offscreen → PCM16 → Moonshine (control)</h1>
+  <div id="tr-live" style="border:1px solid #0d0; padding:0.5em; margin:1em 0;">(sin traducción aún)</div>
+  <pre id="log">?auto=1&amp;mediaUrl=&amp;sample=en-30s&amp;runs=3&amp;runSecs=34&amp;degrade=1</pre>
+  <pre id="e2e-json"></pre>
+  <script type="module" src="./moonshine-e2e-test.js"></script>
+</body>
+</html>

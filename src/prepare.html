@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preparar traducción — SubtitleVx</title>
+  <link rel="stylesheet" href="./prepare.css" />
+</head>
+<body>
+  <main>
+    <h1>Preparar traducción EN → ES</h1>
+    <p class="sub">SubtitleVx usa el traductor local de Chrome. Si el idioma aún no está habilitado, esta página lo descarga una vez para este perfil.</p>
+    <p id="prState" class="state" role="status" aria-live="polite">Comprobando…</p>
+    <div id="prBar" class="bar" hidden><div id="prBarFill"></div></div>
+    <p id="prNote" class="note" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button id="btnPrepare" type="button" disabled>Preparar traducción ES</button>
+      <button id="btnClose" type="button">Cerrar</button>
+    </div>
+    <p class="hint">La descarga la gestiona Chrome. No se envía audio ni texto a ningún servidor. Si no hay una sesión activa, el idioma quedará listo para la próxima.</p>
+  </main>
+  <script src="./shared/translation-ux.js"></script>
+  <script src="./prepare.js"></script>
+</body>
+</html>

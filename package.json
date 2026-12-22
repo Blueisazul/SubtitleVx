@@ -1,0 +1,40 @@
+{
+  "name": "subtitlevx-poc0",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SubtitleVx v1 candidate: tab capture + local EN STT + EN-ES translation (fresh session)",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "build": "node scripts/build.mjs",
+    "build:lab": "node scripts/build.mjs --lab",
+    "verify": "node scripts/verify-dist.mjs",
+    "verify:lab": "node scripts/verify-dist.mjs --lab",
+    "test": "node scripts/test.mjs",
+    "ci": "node scripts/ci.mjs",
+    "audit:release": "node scripts/release-audit.mjs"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.1",
+    "playwright": "1.57.0",
+    "typescript": "^5.6.3"
+  },
+  "dependencies": {
+    "@moonshine-ai/moonshine-wasm": "0.1.5"
+  },
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Blueisazul/SubtitleVx.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Blueisazul/SubtitleVx/issues"
+  },
+  "homepage": "https://github.com/Blueisazul/SubtitleVx#readme"
+}

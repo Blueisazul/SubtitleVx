@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>SubtitleVx PoC-1B-2 PCM16 real → Whisper</title>
+  <style>
+    body { font-family: monospace; max-width: 900px; margin: 2em auto; }
+    #log { white-space: pre-wrap; background: #111; color: #0d0; padding: 1em; min-height: 200px; }
+    table { border-collapse: collapse; margin-top: 1em; } td, th { border: 1px solid #999; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <h1>PoC-1B-2 — PCM16 real (AudioWorklet PoC-1A) → Whisper</h1>
+  <pre id="log">listo. ?auto=1&amp;model=base&amp;samples=en,en-30s para headless/headed.</pre>
+  <table id="results"></table>
+  <pre id="stt-json"></pre>
+  <script src="./audio/pcm16.js"></script>
+  <script type="importmap">
+  {"imports": {
+    "@huggingface/transformers": "./vendor/transformers/transformers.web.min.js",
+    "onnxruntime-web": "./vendor/ort/ort.bundle.min.mjs",
+    "onnxruntime-common": "./vendor/ort-common/esm/index.js"
+  }}
+  </script>
+  <script type="module" src="./pcm-whisper-test.js"></script>
+</body>
+</html>

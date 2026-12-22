@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="./popup.css" />
+  <title>SubtitleVx</title>
+</head>
+<body>
+  <h1>SubtitleVx</h1>
+  <p class="sub">MVP · subtitulado local (sesión fresca) · PoC-1H observabilidad</p>
+  <div class="row">
+    <button id="btnStart">START</button>
+    <button id="btnStop">STOP</button>
+  </div>
+  <dl>
+    <dt>Estado</dt><dd id="stState">IDLE</dd>
+    <dt>Fase</dt><dd id="stPhase">—</dd>
+    <dt>Audio</dt><dd id="stAudio">—</dd>
+    <dt>STT</dt><dd id="stStt">—</dd>
+    <dt>Traducción</dt><dd id="stTr">—</dd>
+    <dt>Fuente EN</dt><dd id="stSrc">—</dd>
+    <dt>Subtítulo ES</dt><dd id="stSub">—</dd>
+    <dt>Error</dt><dd id="stErr">—</dd>
+  </dl>
+  <p id="stTrNote" class="tr-note" role="status" aria-live="polite"></p>
+  <div class="row">
+    <button id="btnTrPrepare" hidden>Preparar traducción ES</button>
+  </div>
+  <div class="row">
+    <button id="btnTrRecheck" hidden>Recomprobar traducción</button>
+  </div>
+  <script src="./shared/translation-ux.js"></script>
+  <script src="./popup.js"></script>
+</body>
+</html>

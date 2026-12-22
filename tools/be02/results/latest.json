@@ -1,0 +1,176 @@
+{
+  "startedAt": "2026-12-20T04:17:26.586Z",
+  "tests": [
+    {
+      "name": "MV3 load + popup",
+      "status": "PASS REAL",
+      "buttons": [
+        "START",
+        "STOP",
+        "Preparar traducción ES",
+        "Recomprobar traducción"
+      ]
+    },
+    {
+      "name": "local deterministic audio lab",
+      "status": "PASS REAL",
+      "url": "http://127.0.0.1:49790/",
+      "signal": "440Hz+660Hz"
+    },
+    {
+      "name": "popup -> real SW -> Offscreen",
+      "status": "PASS REAL",
+      "offscreenCount": 1
+    },
+    {
+      "name": "popup STOP + Offscreen close",
+      "status": "PASS REAL",
+      "state": "IDLE",
+      "offscreenCount": 0
+    },
+    {
+      "name": "tabCapture and PCM",
+      "status": "BLOCKED",
+      "session": {
+        "n": 1,
+        "ack": {
+          "r": {
+            "ok": false,
+            "status": {
+              "state": "ERROR",
+              "wsConnected": false,
+              "bytesSent": 0,
+              "chunksSent": 0,
+              "tabId": 1338721259,
+              "streamMime": "",
+              "lastError": "e2e-tabCapture-failed:Error:Extension has not been invoked for the current page (see activeTab permission). Chrome pages cannot be captured.",
+              "startedAt": 1797740254370,
+              "updatedAt": 1797740254422,
+              "sessionId": null,
+              "stage": "full",
+              "destroyInFlight": false
+            },
+            "error": "e2e-tabCapture-failed:Error:Extension has not been invoked for the current page (see activeTab permission). Chrome pages cannot be captured."
+          },
+          "error": null
+        }
+      },
+      "reason": "e2e-tabCapture-failed:Error:Extension has not been invoked for the current page (see activeTab permission). Chrome pages cannot be captured."
+    },
+    {
+      "name": "Moonshine inference",
+      "status": "NOT TESTED",
+      "reason": "no session result"
+    },
+    {
+      "name": "repeated sessions",
+      "status": "NOT TESTED",
+      "reason": "first session incomplete"
+    }
+  ],
+  "sessions": [],
+  "console": [
+    {
+      "from": "sw",
+      "type": "debug",
+      "text": "[sw] fwd e2e-start sess-1797740248717-966010"
+    },
+    {
+      "from": "popup",
+      "type": "debug",
+      "text": "[sw] fwd e2e-start sess-1797740248717-966010"
+    },
+    {
+      "from": "sw",
+      "type": "debug",
+      "text": "[sw] surface-mount inject sess-1797740248717-966010 1338721259"
+    },
+    {
+      "from": "popup",
+      "type": "debug",
+      "text": "[sw] surface-mount inject sess-1797740248717-966010 1338721259"
+    },
+    {
+      "from": "sw",
+      "type": "debug",
+      "text": "[sw] surface-mount failed sess-1797740248717-966010 Cannot access contents of the page. Extension manifest must request permission to access the respective host."
+    },
+    {
+      "from": "popup",
+      "type": "debug",
+      "text": "[sw] surface-mount failed sess-1797740248717-966010 Cannot access contents of the page. Extension manifest must request permission to access the respective host."
+    },
+    {
+      "from": "sw",
+      "type": "debug",
+      "text": "[sw] e2e-start ok sess-1797740248717-966010 {ensureMs: 50, sidMs: 52, streamIdLen: 0, tabInfo: Object}"
+    },
+    {
+      "from": "popup",
+      "type": "debug",
+      "text": "[sw] e2e-start ok sess-1797740248717-966010 {ensureMs: 50, sidMs: 52, streamIdLen: 0, tabInfo: Object}"
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.html",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.css",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/shared/translation-ux.js",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.js",
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:49790/",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.html?stage=tr-only",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.css",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/shared/translation-ux.js",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.js",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.html",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.css",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/shared/translation-ux.js",
+      "method": "GET"
+    },
+    {
+      "url": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/popup.js",
+      "method": "GET"
+    }
+  ],
+  "failedRequests": [],
+  "browser": {
+    "version": "143.0.7499.4",
+    "worker": "chrome-extension://ooepckaaaelfgmohmdeaoheojaadkbnp/service-worker.js"
+  },
+  "extensionId": "ooepckaaaelfgmohmdeaoheojaadkbnp",
+  "finishedAt": "2026-12-20T04:17:34.427Z"
+}

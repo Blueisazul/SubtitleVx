@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>SubtitleVx PoC-1B-5 Moonshine streaming</title>
+  <style>
+    body { font-family: monospace; max-width: 900px; margin: 2em auto; }
+    #log { white-space: pre-wrap; background: #111; color: #0d0; padding: 1em; min-height: 200px; }
+    table { border-collapse: collapse; margin-top: 1em; } td, th { border: 1px solid #999; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <h1>PoC-1B-5 — Moonshine streaming real (add_audio + passes)</h1>
+  <pre id="log">listo. ?auto=1&amp;arch=TinyStreaming&amp;lang=en&amp;sample=en-30s&amp;chunkMs=100</pre>
+  <table id="results"></table>
+  <pre id="stt-json"></pre>
+  <script src="./audio/pcm16.js"></script>
+  <script type="importmap">
+  {"imports": {
+    "@moonshine-ai/moonshine-wasm": "./vendor/moonshine/index.js"
+  }}
+  </script>
+  <script type="module" src="./moonshine-test.js"></script>
+</body>
+</html>

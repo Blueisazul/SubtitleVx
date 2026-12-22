@@ -1,0 +1,67 @@
+Moonshine dynamic0 — vendored build artifacts
+============================================
+
+Upstream project: Moonshine Voice
+Repository: https://github.com/moonshine-ai/moonshine.git
+Binding source: language-bindings/wasm
+Version / tag: v0.1.5
+License of the applicable upstream code: MIT
+Copyright: (c) 2025 Useful Sensors, Inc. (dba Moonshine AI)
+
+The two files in this directory are BUILT artifacts, not upstream sources:
+
+  moonshine.mjs   155473 bytes
+    SHA-256: 4e05fee2ecfda16bd272409ddcce990529803894469c6338974ce5d225da185d
+  moonshine.wasm  13188661 bytes
+    SHA-256: 5975a22e5d237f915f5c733e44e701aef54a16af78195044f3ef7bb559c43c27
+
+Origin: built from the v0.1.5 sources with the single functional patch
+documented below. The build is described in
+docs/reports/MOONSHINE-DYNAMIC0-REBUILD.md and in
+forensics/poc-1c-sustainability-dynamic0-20260923.md (sections 6-7).
+
+Build modification (only functional patch, nothing else):
+
+  "-sDYNAMIC_EXECUTION=0"
+
+appended to _MOONSHINE_WASM_LINK_FLAGS in
+language-bindings/wasm/CMakeLists.txt.
+
+Effect: removes the 2 Emscripten-generated `new Function` sites
+(craftInvokerFunction / emval_addMethodCaller) so the module loads under
+the MV3 extension_pages CSP (script-src 'self' 'wasm-unsafe-eval').
+Verified: new Function = 0, eval( = 0 in moonshine.mjs.
+
+Toolchain pins for this build: emsdk 4.0.8, ONNX Runtime 1.23
+(see the rebuild doc for the full toolchain and commands).
+
+Models note
+-----------
+The SubtitleVx flow in this phase uses the TinyStreaming ENGLISH model,
+downloaded at runtime from https://download.moonshine.ai and cached under
+the Cache API store `moonshine-models-v1`.
+Per the upstream LICENSE audited at tag v0.1.5, streaming speech-to-text
+models and all English-language models are MIT. That covers the models
+used in this phase.
+
+This NOTICE does NOT claim that every Moonshine model shares the same
+license: upstream documents exceptions for certain legacy NON-streaming,
+non-English models (listed in the upstream LICENSE Section 2, Moonshine
+Community License). Those models are not used by this phase.
+
+Third-party pending items (documental, not vendored here)
+---------------------------------------------------------
+- core/third-party contents and TTS/G2P data readmes were not individually
+  audited; see their own files before redistributing anything beyond these
+  two artifacts.
+- The ONNX Runtime static archive linked into moonshine.wasm was built
+  from ORT 1.23 sources; its exact license text was not re-verified file
+  by file in this audit (the onnxruntime-web npm pin carries an MIT
+  license field, but that is partial evidence only).
+- Emscripten/toolbar binaries are build tools only and are not
+  redistributed in this directory.
+
+MIT condition: any redistribution of these files must retain the above
+copyright notice and permission notice (see the upstream LICENSE,
+Section 1). The full MIT permission text is distributed alongside this
+NOTICE in MOONSHINE-LICENSE.txt.

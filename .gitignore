@@ -1,0 +1,36 @@
+# deps
+node_modules/
+# build output (local artifact for Load unpacked, reproducible via npm run build)
+dist/
+# python
+.venv/
+__pycache__/
+*.pyc
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+# temp / logs / caches
+*.log
+*.tmp
+*.tsbuildinfo
+.cache/
+# browser profiles & temp test outputs
+.test-profiles/
+tools/be02/.profile-*/
+# local git backups & inherited reference/forensics/offline toolchain copies
+.git-backup-*/
+references/
+forensics/
+tools/typescript/
+audit-results.json
+release-audit.json
+# never commit audio or secrets
+*.wav
+*.mp3
+*.webm
+*.ogg
+.env
+.env.*
+*.pem
+*.key

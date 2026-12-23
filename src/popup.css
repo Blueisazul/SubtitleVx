@@ -1,93 +1,271 @@
+
+/* =========================================================
+   SubtitleVx — Design System
+   Visual reference: ScrollCapture: frame
+   Surface: Chrome Extension Popup
+   Accessibility target: WCAG 2.2 AA
+   ========================================================= */
+
+/* 1. DESIGN TOKENS
+   --------------------------------------------------------- */
+
 :root {
   color-scheme: dark;
-  --bg: #111318;
-  --surface: #181c24;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --ghost: rgba(255, 255, 255, 0.06);
-  --ghost-hover: rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --font-family-primary: "General Sans", "General Sans Fallback",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --font-size-xs: 10px;
+  --font-size-sm: 11px;
+  --font-size-md: 12px;
+  --font-size-lg: 13px;
+  --font-size-xl: 14px;
+  --font-size-2xl: 16px;
+  --font-size-display: 19px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.6;
+
+  /* Semantic colors */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #c5c5c5;
+  --color-text-muted: #a3a3a3;
+  --color-text-inverse: #111111;
+
+  --color-surface-base: #000000;
+  --color-surface-raised: #1c1c1c;
+  --color-surface-elevated: #262626;
+  --color-surface-hover: #303030;
+
+  --color-border: #383838;
+  --color-border-subtle: #292929;
+  --color-border-strong: #777777;
+
+  --color-primary: #ffffff;
+  --color-primary-hover: #e5e5e5;
+  --color-primary-active: #d4d4d4;
+
+  --color-success: #4ade80;
+  --color-warning: #facc15;
+  --color-error: #f87171;
+  --color-info: #93c5fd;
+
+  --color-focus: #ffffff;
+
+  /* Spacing */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 16px;
+  --space-8: 20px;
+  --space-9: 24px;
+
+  /* Radius */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --radius-xl: 10px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-normal: 200ms;
+  --motion-slow: 240ms;
+
+  /* Layout */
+  --popup-width: 300px;
+  --popup-padding: 14px;
+
+  /* Shadows */
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-* { box-sizing: border-box; }
+/* 2. RESET & BASE
+   --------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
 
 body {
   margin: 0;
-  width: 300px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  width: var(--popup-width);
+  min-width: 280px;
+
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+button {
+  font: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 3. MAIN CONTAINER
+   --------------------------------------------------------- */
+
 .card {
-  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: var(--space-6);
+
+  width: 100%;
+  padding: var(--popup-padding);
+
+  background: var(--color-surface-base);
 }
+
+/* 4. HEADER & BRAND
+   --------------------------------------------------------- */
 
 .hdr {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-4);
+
+  min-height: 36px;
 }
 
 .brand-wrap {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--space-4);
+
+  min-width: 0;
 }
 
 .logo {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  display: block;
   flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+
+  border-radius: var(--radius-md);
+  object-fit: contain;
 }
 
 .brand {
   display: flex;
   flex-direction: column;
   gap: 1px;
+
+  min-width: 0;
 }
 
-h1 {
+.brand h1 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+
+  color: var(--color-text-primary);
+
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.035em;
 }
 
 .meta {
-  font-size: 11px;
-  color: var(--muted);
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.025em;
 }
 
+/* 5. STATUS INDICATOR
+   --------------------------------------------------------- */
+
 .pill {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  min-height: 24px;
+  padding: 3px 9px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: 1;
   text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--muted);
 }
+
+/* Optional status variants */
+
+.pill[data-state="idle"],
+.pill.idle {
+  color: var(--color-text-secondary);
+}
+
+.pill[data-state="listening"],
+.pill.listening {
+  border-color: rgba(74, 222, 128, 0.45);
+  color: var(--color-success);
+}
+
+.pill[data-state="processing"],
+.pill.processing {
+  border-color: rgba(147, 197, 253, 0.45);
+  color: var(--color-info);
+}
+
+.pill[data-state="error"],
+.pill.error {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--color-error);
+}
+
+/* 6. ACTION BUTTONS
+   --------------------------------------------------------- */
 
 .actions {
   display: flex;
-  gap: 8px;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: 100%;
 }
 
 .actions-alt {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
+  width: 100%;
 }
 
 .actions-alt:not(:has(button:not([hidden]))) {
@@ -95,82 +273,241 @@ h1 {
 }
 
 .btn {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
   flex: 1;
-  border: none;
-  border-radius: 10px;
+  min-width: 0;
+  min-height: 36px;
+
   padding: 8px 12px;
-  font-size: 12.5px;
-  font-weight: 500;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  text-align: center;
+
   cursor: pointer;
-  transition: background 140ms ease, opacity 140ms ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    opacity var(--motion-fast) ease,
+    transform var(--motion-fast) ease;
 }
 
+/* Primary button */
+
 .btn-primary {
-  background: var(--accent);
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
+.btn-primary:active:not(:disabled) {
+  background: var(--color-primary-active);
+  transform: scale(0.98);
+}
+
+/* Secondary button */
+
 .btn-ghost {
-  background: var(--ghost);
-  color: var(--text);
-  border: 1px solid var(--border);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--ghost-hover);
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
 }
 
-.btn:disabled {
+.btn-ghost:active:not(:disabled) {
+  background: var(--color-surface-elevated);
+  transform: scale(0.98);
+}
+
+/* Focus visible — keyboard accessibility */
+
+.btn:focus-visible,
+.tech summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Disabled state */
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
   cursor: not-allowed;
-  opacity: 0.45;
+  pointer-events: none;
+  transform: none;
 }
 
-.live-box,
-.hist-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 11px;
+/* Loading state
+   Add .is-loading to the button when needed.
+*/
+
+.btn.is-loading {
+  cursor: wait;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.btn.is-loading::after {
+  content: "";
+
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+
+  animation: button-spin 700ms linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error state */
+
+.btn.is-error {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* 7. LIVE SUBTITLE
+   --------------------------------------------------------- */
+
+.live-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  min-width: 0;
+  min-height: 85px;
+  padding: var(--space-6);
+
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-subtle);
 }
 
 .label {
-  font-size: 10.5px;
-  font-weight: 500;
+  color: var(--color-text-muted);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.07em;
+  line-height: var(--line-height-tight);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 5px;
 }
 
 .live-text {
-  font-size: 13px;
-  line-height: 1.4;
-  min-height: 36px;
-  color: var(--text);
-  overflow-wrap: break-word;
+  min-width: 0;
+  min-height: 38px;
+
+  color: var(--color-text-primary);
+
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-relaxed);
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: pre-wrap;
+}
+
+/* Empty subtitle */
+
+.live-text:empty::before {
+  content: "Esperando audio...";
+  color: var(--color-text-muted);
+}
+
+/* 8. RECENT HISTORY
+   --------------------------------------------------------- */
+
+.hist-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  min-width: 0;
+  padding: var(--space-6);
+
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
 }
 
 .hist-list {
-  max-height: 92px;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: #cbd5e1;
+  gap: var(--space-3);
+
+  max-height: 120px;
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-color: #666666 transparent;
+}
+
+.hist-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.hist-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hist-list::-webkit-scrollbar-thumb {
+  background: #666666;
+  border-radius: var(--radius-pill);
 }
 
 .hist-item {
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  overflow-wrap: break-word;
+  min-width: 0;
+  padding-bottom: var(--space-3);
+
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .hist-item:last-child {
@@ -178,30 +515,67 @@ h1 {
   border-bottom: none;
 }
 
+/* 9. TRANSLATION NOTIFICATIONS
+   --------------------------------------------------------- */
+
 .tr-note {
   margin: 0;
-  font-size: 11px;
-  color: var(--muted);
+  padding: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+
+  overflow-wrap: anywhere;
 }
 
 .tr-note:empty {
   display: none;
 }
 
+/* Optional semantic notification variants */
+
+.tr-note[data-state="success"] {
+  color: var(--color-success);
+}
+
+.tr-note[data-state="warning"] {
+  color: var(--color-warning);
+}
+
+.tr-note[data-state="error"] {
+  color: var(--color-error);
+}
+
+.tr-note[data-state="info"] {
+  color: var(--color-info);
+}
+
+/* 10. TECHNICAL DETAILS
+   --------------------------------------------------------- */
+
 .tech {
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .tech summary {
-  font-size: 11px;
-  color: var(--muted);
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  min-height: 32px;
+  padding: 2px 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
 }
 
 .tech summary::-webkit-details-marker {
@@ -209,30 +583,110 @@ h1 {
 }
 
 .tech summary::after {
-  content: "▾";
-  font-size: 11px;
-  opacity: 0.7;
+  content: "⌄";
+
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xl);
+
+  transition: transform var(--motion-normal) ease;
 }
 
 .tech[open] summary::after {
-  content: "▴";
+  transform: rotate(180deg);
 }
+
+.tech summary:hover {
+  color: var(--color-text-primary);
+}
+
+/* Technical information grid */
 
 .kv {
   display: grid;
-  grid-template-columns: 74px 1fr;
-  gap: 4px 8px;
-  font-size: 11px;
-  margin: 8px 0 0;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+
+  margin: var(--space-5) 0 0;
+
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
 }
 
 .kv dt {
-  color: var(--muted);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
 }
 
 .kv dd {
+  min-width: 0;
   margin: 0;
-  color: #cbd5e1;
+
+  color: var(--color-text-secondary);
+
   font-variant-numeric: tabular-nums;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Technical error */
+
+.kv dd[data-state="error"],
+.kv dd.is-error {
+  color: var(--color-error);
+}
+
+/* 11. RESPONSIVE & EDGE CASES
+   --------------------------------------------------------- */
+
+/* Long content must never expand the popup horizontally */
+
+.brand,
+.brand-wrap,
+.live-box,
+.hist-box,
+.kv,
+.kv dd {
+  min-width: 0;
+}
+
+.live-text,
+.hist-item,
+.tr-note {
+  overflow-wrap: anywhere;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 12. HIGH CONTRAST SUPPORT
+   --------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .btn,
+  .pill,
+  .live-box,
+  .hist-box {
+    border: 1px solid ButtonText;
+  }
+
+  .btn:focus-visible,
+  .tech summary:focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .pill,
+  .tr-note,
+  .kv dd {
+    forced-color-adjust: auto;
+  }
 }

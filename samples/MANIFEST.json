@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22T20:14:01.085Z",
+  "fixtures": [
+    {
+      "id": "en-jfk",
+      "file": "en-jfk.wav",
+      "bytes": 1940478,
+      "sha256": "aa81c2552465568567e670f3823117e633900d16bd6202346a72f3c8464c74c8",
+      "language": "en",
+      "sourceUrl": "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav",
+      "provenance": "John F. Kennedy Inaugural Address (January 20, 1961), US Federal Government work",
+      "license": "Public Domain",
+      "referenceEn": "And so, my fellow Americans: ask not what your country can do for you — ask what you can do for your country.",
+      "referenceEs": "Y así, mis compatriotas estadounidenses: no pregunten qué puede hacer su país por ustedes; pregunten qué pueden hacer ustedes por su país."
+    }
+  ]
+}

@@ -34,6 +34,15 @@ function copyStatic() {
     const s = join(SRC, f);
     if (existsSync(s)) copyFileSync(s, join(DIST, f));
   }
+  const assetsSrc = join(ROOT, "assets");
+  const assetsDst = join(DIST, "assets");
+  if (existsSync(assetsSrc)) {
+    mkdirSync(assetsDst, { recursive: true });
+    for (const icon of ["icon-16.png", "icon-32.png", "icon-48.png", "icon-128.png"]) {
+      const p = join(assetsSrc, icon);
+      if (existsSync(p)) copyFileSync(p, join(assetsDst, icon));
+    }
+  }
   // PoC-1H.1: dist/samples no se empaqueta (ningún flujo de producto ni
   // harness vigente lo consume desde dist; el laboratorio sirve su propio
   // medio en :8127). Muestras STT (untracked, solo laboratorio; .gitignore
@@ -285,7 +294,78 @@ sh("node tools/typescript/bin/tsc -p tsconfig.json");
 copyStatic();
 copyMoonshine();
 copyMoonshineDynamic0();
+// Etapa 3B: empaquetado verificado de pesos ASR locales (100% offline).
+function copyLocalAsrModel() {
+  const srcDir = join(ROOT, "vendor", "models", "moonshine-tiny-streaming-en");
+  const manifestPath = join(srcDir, "manifest.sha256.json");
+  if (!existsSync(manifestPath)) {
+    console.log(" local-asr SKIP: sin pesos locales aprovisionados aún");
+    return;
+  }
+  const licensePath = join(srcDir, "LICENSE.txt");
+  if (!existsSync(licensePath)) {
+    throw new Error("local-asr: falta LICENSE.txt junto a vendor/models/moonshine-tiny-streaming-en");
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (!Array.isArray(manifest.files) || manifest.files.length === 0) {
+    throw new Error("local-asr: manifest.sha256.json sin lista de archivos válida");
+  }
+  const dstDir = join(DIST, "vendor", "models", "moonshine-tiny-streaming-en");
+  mkdirSync(dstDir, { recursive: true });
+  for (const f of manifest.files) {
+    const src = join(srcDir, f.name);
+    if (!existsSync(src)) throw new Error("local-asr: falta archivo " + f.name);
+    const data = readFileSync(src);
+    if (data.byteLength !== f.bytes) {
+      throw new Error(`local-asr: tamaño incorrecto para ${f.name} (${data.byteLength} != ${f.bytes})`);
+    }
+    const got = createHash("sha256").update(data).digest("hex");
+    if (got !== String(f.sha256).toLowerCase()) {
+      throw new Error(`local-asr: SHA-256 corrupto para ${f.name}`);
+    }
+    copyFileSync(src, join(dstDir, f.name));
+  }
+  copyFileSync(manifestPath, join(dstDir, "manifest.sha256.json"));
+  copyFileSync(licensePath, join(dstDir, "LICENSE.txt"));
+  console.log(" local-asr OK: " + manifest.files.length + " archivos verificados por SHA-256 y copiados");
+}
+
+// Etapa 4: empaquetado verificado de Bergamot WASM + modelo EN->ES v2.1 (MPL-2.0).
+function copyLocalMtModel() {
+  const srcDir = join(ROOT, "vendor", "mt", "bergamot-enes-v21");
+  const manifestPath = join(srcDir, "manifest.sha256.json");
+  if (!existsSync(manifestPath)) {
+    console.log(" local-mt SKIP: sin modelo MT local aprovisionado aún");
+    return;
+  }
+  for (const lic of ["BERGAMOT-LICENSE.txt", "MODELS-LICENSE.txt"]) {
+    if (!existsSync(join(srcDir, lic))) throw new Error("local-mt: falta " + lic);
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const dstDir = join(DIST, "vendor", "mt", "bergamot-enes-v21");
+  mkdirSync(dstDir, { recursive: true });
+  for (const f of manifest.files || []) {
+    const src = join(srcDir, f.name);
+    if (!existsSync(src)) throw new Error("local-mt: falta archivo " + f.name);
+    const data = readFileSync(src);
+    if (data.byteLength !== f.bytes) {
+      throw new Error(`local-mt: tamaño incorrecto para ${f.name} (${data.byteLength} != ${f.bytes})`);
+    }
+    const got = createHash("sha256").update(data).digest("hex");
+    if (got !== String(f.sha256).toLowerCase()) {
+      throw new Error(`local-mt: SHA-256 corrupto para ${f.name}`);
+    }
+    copyFileSync(src, join(dstDir, f.name));
+  }
+  copyFileSync(manifestPath, join(dstDir, "manifest.sha256.json"));
+  copyFileSync(join(srcDir, "BERGAMOT-LICENSE.txt"), join(dstDir, "BERGAMOT-LICENSE.txt"));
+  copyFileSync(join(srcDir, "MODELS-LICENSE.txt"), join(dstDir, "MODELS-LICENSE.txt"));
+  console.log(" local-mt OK: Bergamot v0.4.5 + EN->ES v2.1 (" + manifest.files.length + " archivos verificados por SHA-256)");
+}
+
 copyAttribution();
+copyLocalAsrModel();
+copyLocalMtModel();
 pruneVendorBuildArtifacts();
 rewriteE2EBareSpecifiers();
 pruneLabArtifacts();

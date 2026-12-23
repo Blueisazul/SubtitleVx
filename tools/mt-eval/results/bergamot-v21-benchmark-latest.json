@@ -1,0 +1,84 @@
+{
+  "executedAt": "2026-12-22T20:18:07.384Z",
+  "offlineOnly": true,
+  "engine": "bergamot-translator@v0.4.5",
+  "model": "mozilla/firefox-translations-models en->es v2.1 (base, int8)",
+  "license": "MPL-2.0",
+  "modelTotalMB": 34.88,
+  "wasmInitMs": 20,
+  "modelLoadMs": 68,
+  "totalLoadMs": 88,
+  "latencyMs": {
+    "min": 15.7,
+    "avg": 35.46,
+    "p95": 47.06,
+    "max": 47.06
+  },
+  "memoryMB": {
+    "rssStart": 111.7,
+    "rssEnd": 366,
+    "rssDelta": 254.3,
+    "heapUsedEnd": 9.2
+  },
+  "files": [
+    {
+      "name": "model.enes.intgemm.alphas.bin",
+      "bytes": 31561787,
+      "sha256": "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c",
+      "license": "MPL-2.0",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/a4ba0e94-16de-4058-9a44-5bbbbb3c8640.bin"
+    },
+    {
+      "name": "lex.50.50.enes.s2t.bin",
+      "bytes": 4198436,
+      "sha256": "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c",
+      "license": "MPL-2.0",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/1834a61e-0331-4c4a-bbc0-dda02afa8188.bin"
+    },
+    {
+      "name": "vocab.enes.spm",
+      "bytes": 816054,
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+      "license": "MPL-2.0",
+      "url": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/170634fd-511a-4a28-b723-0a1025c67feb.spm"
+    }
+  ],
+  "translations": [
+    {
+      "id": "jfk-recognized",
+      "en": "And so my fellow America, Ask not. What your country can do for you? Ask what you can do for your country.",
+      "es": "Y así mi compañero América, no pregunte. ¿Qué puede hacer tu país por ti? Pregunte qué puede hacer por su país.",
+      "ms": 41.74
+    },
+    {
+      "id": "jfk-clean",
+      "en": "And so, my fellow Americans: ask not what your country can do for you — ask what you can do for your country.",
+      "es": "Y así, mis compatriotas estadounidenses: no pregunten qué puede hacer su país por ustedes, pregunten qué pueden hacer por su país.",
+      "ms": 47.06
+    },
+    {
+      "id": "tech-subtitles",
+      "en": "This is a speech recognition test for SubtitleVx. Our goal is real time subtitles without any server.",
+      "es": "Esta es una prueba de reconocimiento de voz para SubtitleVx. Nuestro objetivo son los subtítulos en tiempo real sin ningún servidor.",
+      "ms": 38.62
+    },
+    {
+      "id": "meeting-phrase",
+      "en": "We need to deploy the service today without any downtime, and please verify the audio pipeline first.",
+      "es": "Necesitamos implementar el servicio hoy sin ningún tiempo de inactividad, y por favor verifique la canalización de audio primero.",
+      "ms": 35.33
+    },
+    {
+      "id": "idiom-conversation",
+      "en": "That makes a lot of sense, let's get straight to the point before we run out of time.",
+      "es": "Eso tiene mucho sentido, vamos directo al grano antes de que nos quede sin tiempo.",
+      "ms": 34.33
+    },
+    {
+      "id": "short-partial",
+      "en": "Thank you for listening to this test recording.",
+      "es": "Gracias por escuchar esta grabación de prueba.",
+      "ms": 15.7
+    }
+  ]
+}

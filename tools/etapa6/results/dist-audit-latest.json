@@ -1,0 +1,43 @@
+{
+  "executedAt": "2026-12-22T20:44:35.895Z",
+  "distPath": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\dist",
+  "totalFiles": 70,
+  "totalMB": 96.2,
+  "manifestAudit": {
+    "manifestVersion": 3,
+    "permissions": [
+      "tabCapture",
+      "offscreen",
+      "activeTab",
+      "scripting"
+    ],
+    "hostPermissions": [],
+    "csp": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none';",
+    "minimalPermissionsOk": true,
+    "cspStrictOk": true
+  },
+  "staticSecurityAudit": {
+    "evalOrNewFunctionViolations": [
+      "translation/bergamot-worker.js"
+    ],
+    "firstPartyRemoteUrlViolations": [],
+    "clean": false
+  },
+  "integrityAudit": {
+    "moonshineDynamic0WasmSha256": "5975a22e5d237f915f5c733e44e701aef54a16af78195044f3ef7bb559c43c27",
+    "moonshineDynamic0Match": true,
+    "asrModel": {
+      "ok": true,
+      "fileCount": 8,
+      "totalMB": 43.14,
+      "errors": []
+    },
+    "mtModel": {
+      "ok": true,
+      "fileCount": 5,
+      "totalMB": 39.9,
+      "errors": []
+    }
+  },
+  "status": "FAIL"
+}

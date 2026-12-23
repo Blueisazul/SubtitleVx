@@ -1,0 +1,79 @@
+{
+  "stage": "Etapa 5/6 Offline E2E (MV3)",
+  "startedAt": "2026-12-22T20:21:01.828Z",
+  "finishedAt": "2026-12-22T20:21:06.669Z",
+  "ramBefore": {
+    "measuredAt": "2026-12-22T20:21:01.829Z",
+    "totalGB": 15.73,
+    "freeGB": 4.87,
+    "meetsMin4GB": true
+  },
+  "profileIsolation": {
+    "profileDir": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\.test-profiles\\e2e-offline-1797970861829-2b0f9272",
+    "cleanedUp": true,
+    "personalProfileTouched": false
+  },
+  "networkAudit": {
+    "totalRequests": 77,
+    "externalRequests": []
+  },
+  "cspErrors": [],
+  "exceptions": [],
+  "e2eResult": {
+    "wavRate": 44100,
+    "asrLoadMs": 895,
+    "asrBytes": 45233659,
+    "mtInitMs": 469,
+    "pipelineMs": 2729,
+    "sttCompleted": [
+      "And so my fellow America,",
+      "Ask not.",
+      "What your country can do for you?",
+      "Ask what you can do for your country."
+    ],
+    "translatedCompleted": [
+      {
+        "en": "And so my fellow America,",
+        "es": "Y así, mi América compañera,"
+      },
+      {
+        "en": "Ask not.",
+        "es": "Pregunta no."
+      },
+      {
+        "en": "What your country can do for you?",
+        "es": "¿Qué puede hacer tu país por ti?"
+      },
+      {
+        "en": "Ask what you can do for your country.",
+        "es": "Pregunte qué puede hacer por su país."
+      }
+    ],
+    "translatedCount": 15,
+    "schedMetrics": {
+      "accepted": 15,
+      "translationRequests": 15,
+      "applied": 4,
+      "stale": 0,
+      "duplicate": 0,
+      "superseded": 11,
+      "postStop": 0,
+      "postStopApplied": 0,
+      "errors": 11,
+      "appliedUpdated": 0,
+      "appliedCompleted": 4,
+      "failedCompleted": 0,
+      "duplicateFinals": 0,
+      "missingFinals": 0,
+      "frozen": 0
+    },
+    "mtMetrics": {
+      "requests": 15,
+      "completed": 4,
+      "aborted": 11,
+      "timeouts": 0,
+      "errors": 0
+    }
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "engineId": "bergamot-translator@v0.4.5",
+  "modelId": "mozilla-firefox-translations-enes-v2.1",
+  "sourceLanguage": "en",
+  "targetLanguage": "es",
+  "license": "MPL-2.0",
+  "files": [
+    {
+      "name": "bergamot-translator-worker.js",
+      "bytes": 82410,
+      "sha256": "c119d3af0995aae1747c904f8db8e49447144330e4c7bf0ace410a6a0e22edf0"
+    },
+    {
+      "name": "bergamot-translator-worker.wasm",
+      "bytes": 5175782,
+      "sha256": "492c78592c29362ba27c22e5bf1a6a1e70af46341af4089dcffdf99cee1527dc"
+    },
+    {
+      "name": "model.enes.intgemm.alphas.bin",
+      "bytes": 31561787,
+      "sha256": "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c"
+    },
+    {
+      "name": "lex.50.50.enes.s2t.bin",
+      "bytes": 4198436,
+      "sha256": "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c"
+    },
+    {
+      "name": "vocab.enes.spm",
+      "bytes": 816054,
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"
+    }
+  ]
+}

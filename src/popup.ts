@@ -183,6 +183,62 @@ let trSourceText: string | null = null;
 let trRecheckInFlight: boolean = false;
 let trRecheckNote: string = "";
 
+// Etapa 7 (AB-09): mini-historial volátil del popup (solo memoria, máximo 5
+// frases finalizadas, sin disco, sin localStorage, sin IndexedDB).
+const MAX_POPUP_HISTORY = 5;
+interface PopupHistoryEntry {
+  key: string;
+  text: string;
+}
+let popupHistory: PopupHistoryEntry[] = [];
+let popupActiveLine: { key: string; text: string; completed: boolean } | null = null;
+
+function renderPopupHistory(): void {
+  const sec = document.getElementById("histSection");
+  const list = document.getElementById("stHistory");
+  if (!sec || !list) return;
+  while (list.firstChild) list.removeChild(list.firstChild);
+  if (popupHistory.length === 0) {
+    sec.setAttribute("hidden", "");
+    return;
+  }
+  sec.removeAttribute("hidden");
+  for (const item of popupHistory) {
+    const div = document.createElement("div");
+    div.className = "hist-item";
+    div.textContent = item.text;
+    list.appendChild(div);
+  }
+  list.scrollTop = list.scrollHeight;
+}
+
+function clearPopupHistory(): void {
+  popupHistory = [];
+  popupActiveLine = null;
+  renderPopupHistory();
+}
+
+function ingestPopupSubtitleEvent(ev: any): void {
+  if (!ev || (ev.status !== "updated" && ev.status !== "completed")) return;
+  if (typeof ev.translatedText !== "string" || ev.translatedText.length === 0) return;
+  const key = typeof ev.sourceId === "string" && ev.sourceId.length > 0
+    ? ev.sourceId
+    : ("seq:" + String(ev.sourceSeq ?? ""));
+  if (popupActiveLine && popupActiveLine.completed && popupActiveLine.key !== key) {
+    const last = popupHistory[popupHistory.length - 1];
+    if (!last || (last.key !== popupActiveLine.key && last.text !== popupActiveLine.text)) {
+      popupHistory.push({ key: popupActiveLine.key, text: popupActiveLine.text });
+      while (popupHistory.length > MAX_POPUP_HISTORY) popupHistory.shift();
+      renderPopupHistory();
+    }
+  }
+  popupActiveLine = {
+    key,
+    text: ev.translatedText,
+    completed: ev.status === "completed",
+  };
+}
+
 // Traducción: una sola consulta `tr-stats` por sesión, disparada en el punto
 // inequívoco de arranque del pipeline (`stt:started`). No es un bucle: el
 // polling a `tr-latest` ya existente sigue siendo la fuente de `active`.
@@ -410,6 +466,7 @@ function resetLiveFor(runId: string | null): void {
   trRecheckInFlight = false;
   trRecheckNote = "";
   trState = LIVE_DASH;
+  clearPopupHistory();
 }
 
 // Rama `e2e-status` del listener (PoC-1H D-2/D-4). Hasta ahora el popup solo
@@ -673,6 +730,7 @@ async function refreshSubtitle(): Promise<void> {
       lastSubtitle = "";
       const el0 = document.getElementById("stSub");
       if (el0) el0.textContent = "—";
+      clearPopupHistory();
     }
     if (!ev) return;
   }
@@ -684,6 +742,7 @@ async function refreshSubtitle(): Promise<void> {
   if (!evSameSession) return;
   if (ev.status === "updated" && ev.translatedText === "") return; // NO-OP
   if (typeof ev.translatedText === "string" && ev.translatedText.length > 0) {
+    ingestPopupSubtitleEvent(ev);
     lastSubtitle = "[" + ev.status + "] " + ev.translatedText;
     const el = document.getElementById("stSub");
     if (el) el.textContent = lastSubtitle;
@@ -709,6 +768,18 @@ async function init(): Promise<void> {
       // Fuente STT (texto EN) en vivo: broadcast `tr-control/tr-source` del
       // offscreen. Solo pinta la sesión vigente (igualdad estricta de runId):
       // un texto ajeno u obsoleto jamás toca la fila Fuente EN.
+      if (msg && msg.target === "tr-control" && msg.type === "tr-event" && msg.event) {
+        if (sess && sess.id && msg.runId === sess.id && msg.event.sessionId === sess.id) {
+          const ev = msg.event;
+          if (ev.status !== "error" && typeof ev.translatedText === "string" && ev.translatedText.length > 0) {
+            ingestPopupSubtitleEvent(ev);
+            lastSubtitle = "[" + ev.status + "] " + ev.translatedText;
+            const el = document.getElementById("stSub");
+            if (el) el.textContent = lastSubtitle;
+          }
+        }
+        return;
+      }
       if (msg && msg.target === "tr-control" && msg.type === "tr-source") {
         if (sess && sess.id && msg.runId === sess.id && typeof msg.sourceText === "string") {
           const src: string = msg.sourceText;

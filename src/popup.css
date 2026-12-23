@@ -1,10 +1,238 @@
-body { font-family: system-ui, sans-serif; width: 240px; margin: 12px; color: #111; }
-h1 { font-size: 16px; margin: 0; }
-.sub { font-size: 11px; color: #555; margin: 2px 0 10px; }
-.row { display: flex; gap: 8px; margin-bottom: 10px; }
-button { flex: 1; padding: 8px; cursor: pointer; }
-dl { display: grid; grid-template-columns: 80px 1fr; gap: 2px 8px; font-size: 12px; margin: 0; }
-dt { color: #555; }
-dd { margin: 0; font-variant-numeric: tabular-nums; }
-.tr-note { font-size: 11px; color: #555; margin: 8px 0; min-height: 1.2em; }
-button:disabled { cursor: progress; opacity: .6; }
+:root {
+  color-scheme: dark;
+  --bg: #111318;
+  --surface: #181c24;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --ghost: rgba(255, 255, 255, 0.06);
+  --ghost-hover: rgba(255, 255, 255, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 300px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pill {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions-alt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actions-alt:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+.btn {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, opacity 140ms ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-ghost {
+  background: var(--ghost);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--ghost-hover);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.live-box,
+.hist-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.label {
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.live-text {
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 36px;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.hist-list {
+  max-height: 92px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #cbd5e1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.hist-item {
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-wrap: break-word;
+}
+
+.hist-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.tr-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tr-note:empty {
+  display: none;
+}
+
+.tech {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.tech summary {
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tech summary::-webkit-details-marker {
+  display: none;
+}
+
+.tech summary::after {
+  content: "▾";
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.tech[open] summary::after {
+  content: "▴";
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 4px 8px;
+  font-size: 11px;
+  margin: 8px 0 0;
+}
+
+.kv dt {
+  color: var(--muted);
+}
+
+.kv dd {
+  margin: 0;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}

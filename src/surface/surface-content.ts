@@ -12,14 +12,19 @@
   const w: any = window as any;
   // Estado en el objeto global (re-ejecuciones del fichero comparten mundo:
   // nada de `let` de nivel superior, que rompería la segunda inyección).
+  const MAX_HISTORY = 2;
   const st: {
     sessionId: string | null; onMsg: any; text: string | null; error: boolean;
     lang: string; sourceText: string | null; esApplied: boolean; lastSeq: number;
     host: any; root: any;
+    history: Array<{ key: string; text: string }>;
+    activeLine: { key: string; text: string; completed: boolean } | null;
   } = (w.__svxSurface = w.__svxSurface || {
     sessionId: null, onMsg: null, text: null, error: false,
     lang: "es", sourceText: null, esApplied: false, lastSeq: -1,
     host: null, root: null,
+    history: [],
+    activeLine: null,
   });
   // Re-inyección de una versión previa: campos nuevos pueden faltar. Se
   // normalizan sin romper la sesión en curso.
@@ -29,21 +34,32 @@
   if (typeof st.lastSeq !== "number" || !isFinite(st.lastSeq)) st.lastSeq = -1;
   if (st.host === undefined) st.host = null;
   if (st.root === undefined) st.root = null;
+  if (!Array.isArray(st.history)) st.history = [];
+  if (st.activeLine === undefined) st.activeLine = null;
 
-  // U3-I: estilos propios dentro del Shadow DOM (elemento <style>: universal,
-  // sin dependencias ni adoptedStyleSheets; validado contra página hostil).
-  // Caja abajo-centro, alto contraste, sin captura de gestos, texto completo
-  // siempre visible (sin truncado silencioso: altura natural con wrap y
-  // ruptura de tokens largos sin overflow visual).
+  // U3-I + Etapa 7: estilos propios dentro del Shadow DOM (tamaño fijo para
+  // evitar saltos visuales al cambiar la longitud de la frase, con mini-historial
+  // de 2 líneas finalizadas atenuadas y compactas sobre la línea activa).
   const CSS_TEXT =
-    ".svx-cap{position:fixed;left:50%;bottom:8vh;transform:translateX(-50%);" +
-    "max-width:min(640px,90vw);background:rgba(0,0,0,.82);color:#fff;" +
-    "font:17px/1.45 system-ui,sans-serif;padding:.5em .8em;border-radius:.4em;" +
+    ".svx-cap{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);" +
+    "width:min(720px,90vw);height:116px;box-sizing:border-box;" +
+    "display:flex;flex-direction:column;justify-content:flex-end;" +
+    "background:rgba(15,17,21,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);" +
+    "border:1px solid rgba(255,255,255,.08);border-radius:12px;" +
+    "box-shadow:0 8px 28px rgba(0,0,0,.35);color:#f8fafc;" +
+    "font:16.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:8px 14px;" +
     "text-align:center;z-index:2147483647;pointer-events:none;" +
-    "visibility:visible;overflow-wrap:break-word;}" +
+    "visibility:visible;overflow:hidden;}" +
     ".svx-cap[hidden]{display:none;}" +
-    ".svx-cap.svx-err{opacity:.75;}" +
-    ".svx-badge{display:block;font-size:11px;opacity:.8;margin-top:.3em;}";
+    ".svx-cap.svx-err{opacity:.78;}" +
+    ".svx-hist{display:flex;flex-direction:column;justify-content:flex-end;gap:1px;margin-bottom:4px;overflow:hidden;}" +
+    ".svx-hist[hidden]{display:none;}" +
+    ".svx-hist-line{font-size:11.5px;line-height:16px;color:rgba(248,250,252,.58);" +
+    "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
+    ".svx-hist-line[hidden]{display:none;}" +
+    ".svx-text{font-weight:500;font-size:16.5px;line-height:22px;min-height:46px;max-height:48px;" +
+    "overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}" +
+    ".svx-badge{display:block;font-size:10.5px;line-height:13px;color:rgba(248,250,252,.72);margin-top:2px;}";
 
   function send(o: any): void {
     try {
@@ -97,12 +113,22 @@
       cap.setAttribute("role", "status");
       cap.setAttribute("aria-live", "polite");
       cap.setAttribute("aria-atomic", "true");
+      const hist = document.createElement("div");
+      hist.className = "svx-hist";
+      hist.setAttribute("hidden", "");
+      for (let i = 0; i < MAX_HISTORY; i++) {
+        const hl = document.createElement("div");
+        hl.className = "svx-hist-line svx-hist-" + i;
+        hl.setAttribute("hidden", "");
+        hist.appendChild(hl);
+      }
       const text = document.createElement("div");
       text.className = "svx-text";
       const badge = document.createElement("div");
       badge.className = "svx-badge";
       badge.setAttribute("hidden", "");
       badge.textContent = "error de traducción";
+      cap.appendChild(hist);
       cap.appendChild(text);
       cap.appendChild(badge);
       root.appendChild(cap);
@@ -122,12 +148,33 @@
       const root: any = st.root;
       if (!host || !host.isConnected || !root) return;
       const cap = root.querySelector(".svx-cap");
+      const hist = root.querySelector(".svx-hist");
       const text = root.querySelector(".svx-text");
       const badge = root.querySelector(".svx-badge");
       if (!cap || !text || !badge) return;
       if (st.text === null || st.text === "") {
         cap.setAttribute("hidden", "");
+        if (hist) hist.setAttribute("hidden", "");
         return;
+      }
+      if (hist) {
+        if (st.history.length === 0) {
+          hist.setAttribute("hidden", "");
+        } else {
+          hist.removeAttribute("hidden");
+        }
+        for (let i = 0; i < MAX_HISTORY; i++) {
+          const slot = root.querySelector(".svx-hist-" + i);
+          if (!slot) continue;
+          const entry = st.history[i];
+          if (entry && entry.text) {
+            if (slot.textContent !== entry.text) slot.textContent = entry.text;
+            slot.removeAttribute("hidden");
+          } else {
+            if (slot.textContent !== "") slot.textContent = "";
+            slot.setAttribute("hidden", "");
+          }
+        }
       }
       if (text.textContent !== st.text) text.textContent = st.text;
       // Idioma real del texto mostrado (fuente EN frente a traducción ES) para
@@ -170,6 +217,20 @@
     // aquí mantiene la invariante host⇔sesión (una sesión pintada siempre
     // tiene superficie visible).
     ensureHost();
+    const key = (typeof ev.sourceId === "string" && ev.sourceId.length > 0)
+      ? ev.sourceId
+      : ("seq-" + String(typeof ev.sourceSeq === "number" ? ev.sourceSeq : 0));
+    const isCompleted = ev.status === "completed";
+    // Etapa 7: solo frases finalizadas (`completed`) pasan al mini-historial
+    // cuando llega una nueva frase, evitando duplicar la línea activa.
+    if (st.activeLine && st.activeLine.completed && st.activeLine.key !== key) {
+      const lastHist = st.history.length > 0 ? st.history[st.history.length - 1] : null;
+      if (!lastHist || lastHist.key !== st.activeLine.key) {
+        st.history.push({ key: st.activeLine.key, text: st.activeLine.text });
+        while (st.history.length > MAX_HISTORY) st.history.shift();
+      }
+    }
+    st.activeLine = { key, text: ev.translatedText, completed: isCompleted };
     st.text = ev.translatedText;
     st.lang = "es";
     st.esApplied = true; // una traducción aplicada manda sobre la fuente
@@ -207,6 +268,8 @@
     st.sourceText = null;
     st.esApplied = false;
     st.lastSeq = -1;
+    st.history = [];
+    st.activeLine = null;
     try {
       delete document.documentElement.dataset.svxSurface;
     } catch { /* best-effort */ }
@@ -272,6 +335,8 @@
     st.sourceText = null;
     st.esApplied = false;
     st.lastSeq = -1;
+    st.history = [];
+    st.activeLine = null;
     try {
       document.documentElement.dataset.svxSurface = wanted;
     } catch { /* sin marcador visible no hay prueba; se sigue anunciando */ }

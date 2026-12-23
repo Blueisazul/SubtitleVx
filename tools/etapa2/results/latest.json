@@ -1,0 +1,198 @@
+{
+  "stage": "Etapa 2",
+  "startedAt": "2026-12-22T19:32:59.223Z",
+  "finishedAt": "2026-12-22T19:32:59.906Z",
+  "environment": {
+    "nodeVersion": "v24.22.2",
+    "platform": "win32 10.0.26300 (x64)",
+    "cpus": 32,
+    "root": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev",
+    "dist": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\dist",
+    "minFreeRamGB": 4,
+    "channel": "chromium",
+    "browserVersion": "143.0.7499.4",
+    "extensionId": "hlchhnpfamojmjgibafbgepobmjnmghd"
+  },
+  "profileIsolation": {
+    "profileDir": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\.test-profiles\\etapa2-1797967979225-2cfd96e8",
+    "isTemporary": true,
+    "insideTestProfiles": true,
+    "personalProfileTouched": false,
+    "cleanedUp": true
+  },
+  "ramChecks": {
+    "pre-launch": {
+      "measuredAt": "2026-12-22T19:32:59.225Z",
+      "totalGB": 15.73,
+      "freeGB": 4.07,
+      "meetsMin4GB": true
+    },
+    "T2.1": {
+      "measuredAt": "2026-12-22T19:32:59.229Z",
+      "totalGB": 15.73,
+      "freeGB": 4.07,
+      "meetsMin4GB": true
+    },
+    "T2.2": {
+      "measuredAt": "2026-12-22T19:32:59.781Z",
+      "totalGB": 15.73,
+      "freeGB": 3.82,
+      "meetsMin4GB": false
+    }
+  },
+  "tests": {
+    "T2.1": {
+      "name": "Carga MV3",
+      "status": "PASS",
+      "detail": {
+        "extensionId": "hlchhnpfamojmjgibafbgepobmjnmghd",
+        "serviceWorkerUrl": "chrome-extension://hlchhnpfamojmjgibafbgepobmjnmghd/service-worker.js",
+        "manifestVersion": 3,
+        "permissions": [
+          "tabCapture",
+          "offscreen",
+          "activeTab",
+          "scripting"
+        ],
+        "wasmSha256": "5975a22e5d237f915f5c733e44e701aef54a16af78195044f3ef7bb559c43c27",
+        "resources": [
+          {
+            "path": "manifest.json",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "service-worker.js",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "moonshine-e2e-offscreen.html",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "moonshine-e2e-offscreen.js",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "audio/pcm-worklet.js",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "vendor/moonshine/index.js",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "vendor/moonshine/moonshine.mjs",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "path": "vendor/moonshine/moonshine.wasm",
+            "ok": true,
+            "status": 200
+          }
+        ]
+      }
+    },
+    "T2.2": {
+      "name": "Offscreen Document",
+      "status": "BLOCKED",
+      "detail": {
+        "reason": "RAM libre insuficiente antes de T2.2: 3.82 GB",
+        "ram": {
+          "measuredAt": "2026-12-22T19:32:59.781Z",
+          "totalGB": 15.73,
+          "freeGB": 3.82,
+          "meetsMin4GB": false
+        }
+      }
+    },
+    "T2.3": {
+      "name": "WASM dynamic0",
+      "status": "BLOCKED",
+      "detail": {
+        "reason": "RAM libre insuficiente antes de T2.2: 3.82 GB",
+        "ram": {
+          "measuredAt": "2026-12-22T19:32:59.781Z",
+          "totalGB": 15.73,
+          "freeGB": 3.82,
+          "meetsMin4GB": false
+        }
+      }
+    },
+    "T2.4": {
+      "name": "AudioContext y AudioWorklet",
+      "status": "BLOCKED",
+      "detail": {
+        "reason": "RAM libre insuficiente antes de T2.2: 3.82 GB",
+        "ram": {
+          "measuredAt": "2026-12-22T19:32:59.781Z",
+          "totalGB": 15.73,
+          "freeGB": 3.82,
+          "meetsMin4GB": false
+        }
+      }
+    },
+    "T2.5": {
+      "name": "tabCapture",
+      "status": "BLOCKED",
+      "detail": {
+        "reason": "RAM libre insuficiente antes de T2.2: 3.82 GB",
+        "ram": {
+          "measuredAt": "2026-12-22T19:32:59.781Z",
+          "totalGB": 15.73,
+          "freeGB": 3.82,
+          "meetsMin4GB": false
+        }
+      }
+    },
+    "T2.6": {
+      "name": "Integración ASR",
+      "status": "BLOCKED",
+      "detail": {
+        "reason": "RAM libre insuficiente antes de T2.2: 3.82 GB",
+        "ram": {
+          "measuredAt": "2026-12-22T19:32:59.781Z",
+          "totalGB": 15.73,
+          "freeGB": 3.82,
+          "meetsMin4GB": false
+        }
+      }
+    }
+  },
+  "cdp": {
+    "attachedTargets": [],
+    "console": [],
+    "exceptions": [],
+    "cspErrors": [],
+    "failedLoads": [],
+    "memorySnapshots": [
+      {
+        "label": "after-T2.1-popup",
+        "metrics": [
+          {
+            "name": "Documents",
+            "value": 2
+          },
+          {
+            "name": "Nodes",
+            "value": 105
+          },
+          {
+            "name": "JSHeapUsedSize",
+            "value": 2215304
+          },
+          {
+            "name": "JSHeapTotalSize",
+            "value": 3227648
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -25,6 +25,9 @@ forensics/
 tools/typescript/
 audit-results.json
 release-audit.json
+# temporary MT evaluation duplicates (production weights live in vendor/mt/)
+tools/mt-eval/bergamot/
+tools/mt-eval/bergamot-v21/
 # never commit audio or secrets
 *.wav
 *.mp3

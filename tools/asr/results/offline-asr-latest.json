@@ -1,0 +1,32 @@
+{
+  "executedAt": "2026-12-22T20:14:53.032Z",
+  "offlineOnly": true,
+  "modelId": "moonshine-tiny-streaming-en",
+  "modelBytes": 45233659,
+  "verifiedFiles": 8,
+  "loadMs": 445,
+  "memoryMB": {
+    "rssStart": 40.4,
+    "rssEnd": 816.8,
+    "heapUsedEnd": 12.8
+  },
+  "results": [
+    {
+      "fixtureId": "en-jfk",
+      "wavRate": 44100,
+      "durationSec": 11,
+      "blocksFed": 110,
+      "firstEventMs": 127,
+      "inferMs": 1419,
+      "rtf": 0.129,
+      "eventCount": 35,
+      "completedCount": 4,
+      "referenceEn": "And so, my fellow Americans: ask not what your country can do for you — ask what you can do for your country.",
+      "recognizedEn": "And so my fellow America, Ask not. What your country can do for you? Ask what you can do for your country.",
+      "wer": 0.0455,
+      "edits": 1,
+      "refWords": 22,
+      "hypWords": 22
+    }
+  ]
+}

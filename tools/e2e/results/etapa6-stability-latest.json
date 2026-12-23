@@ -1,0 +1,233 @@
+{
+  "stage": "Etapa 6 — Estabilidad, sesiones repetidas, recuperación, memoria y overlay (MV3)",
+  "startedAt": "2026-12-22T20:57:33.197Z",
+  "finishedAt": "2026-12-22T20:57:47.218Z",
+  "ramBefore": {
+    "measuredAt": "2026-12-22T20:57:33.198Z",
+    "totalGB": 15.73,
+    "freeGB": 4.75,
+    "meetsMin4GB": true
+  },
+  "ramAfter": {
+    "measuredAt": "2026-12-22T20:57:47.218Z",
+    "totalGB": 15.73,
+    "freeGB": 4.88,
+    "meetsMin4GB": true
+  },
+  "profileIsolation": {
+    "profileDir": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\.test-profiles\\etapa6-stability-1797973053199-0b73e368",
+    "cleanedUp": true,
+    "personalProfileTouched": false
+  },
+  "networkAudit": {
+    "totalRequests": 137,
+    "externalRequests": []
+  },
+  "cspErrors": [],
+  "exceptions": [],
+  "sessions": [
+    {
+      "sessionId": "etapa6-sess-1",
+      "interrupted": false,
+      "blocksFed": 110,
+      "durationMs": 2529,
+      "completedEsCount": 4,
+      "schedMetrics": {
+        "accepted": 15,
+        "translationRequests": 15,
+        "applied": 4,
+        "stale": 0,
+        "duplicate": 0,
+        "superseded": 11,
+        "postStop": 0,
+        "postStopApplied": 0,
+        "errors": 11,
+        "appliedUpdated": 0,
+        "appliedCompleted": 4,
+        "failedCompleted": 0,
+        "duplicateFinals": 0,
+        "missingFinals": 0,
+        "frozen": 0
+      },
+      "mtMetrics": {
+        "requests": 15,
+        "completed": 4,
+        "aborted": 11,
+        "timeouts": 0,
+        "errors": 0
+      }
+    },
+    {
+      "sessionId": "etapa6-sess-2",
+      "interrupted": false,
+      "blocksFed": 110,
+      "durationMs": 2204,
+      "completedEsCount": 4,
+      "schedMetrics": {
+        "accepted": 15,
+        "translationRequests": 15,
+        "applied": 4,
+        "stale": 0,
+        "duplicate": 0,
+        "superseded": 11,
+        "postStop": 0,
+        "postStopApplied": 0,
+        "errors": 11,
+        "appliedUpdated": 0,
+        "appliedCompleted": 4,
+        "failedCompleted": 0,
+        "duplicateFinals": 0,
+        "missingFinals": 0,
+        "frozen": 0
+      },
+      "mtMetrics": {
+        "requests": 15,
+        "completed": 4,
+        "aborted": 11,
+        "timeouts": 0,
+        "errors": 0
+      }
+    },
+    {
+      "sessionId": "etapa6-sess-3",
+      "interrupted": false,
+      "blocksFed": 110,
+      "durationMs": 2186,
+      "completedEsCount": 4,
+      "schedMetrics": {
+        "accepted": 15,
+        "translationRequests": 15,
+        "applied": 4,
+        "stale": 0,
+        "duplicate": 0,
+        "superseded": 11,
+        "postStop": 0,
+        "postStopApplied": 0,
+        "errors": 11,
+        "appliedUpdated": 0,
+        "appliedCompleted": 4,
+        "failedCompleted": 0,
+        "duplicateFinals": 0,
+        "missingFinals": 0,
+        "frozen": 0
+      },
+      "mtMetrics": {
+        "requests": 15,
+        "completed": 4,
+        "aborted": 11,
+        "timeouts": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "interruptionTest": {
+    "interrupted": {
+      "sessionId": "etapa6-interrupted",
+      "interrupted": true,
+      "blocksFed": 45,
+      "durationMs": 843,
+      "postStopEventsLeak": 0,
+      "schedMetrics": {
+        "accepted": 6,
+        "translationRequests": 6,
+        "applied": 0,
+        "stale": 0,
+        "duplicate": 0,
+        "superseded": 4,
+        "postStop": 6,
+        "postStopApplied": 0,
+        "errors": 0,
+        "appliedUpdated": 0,
+        "appliedCompleted": 0,
+        "failedCompleted": 0,
+        "duplicateFinals": 0,
+        "missingFinals": 2,
+        "frozen": 0
+      }
+    },
+    "recovered": {
+      "sessionId": "etapa6-recovered",
+      "interrupted": false,
+      "blocksFed": 110,
+      "durationMs": 2169,
+      "completedEsCount": 4,
+      "schedMetrics": {
+        "accepted": 15,
+        "translationRequests": 15,
+        "applied": 4,
+        "stale": 0,
+        "duplicate": 0,
+        "superseded": 11,
+        "postStop": 0,
+        "postStopApplied": 0,
+        "errors": 11,
+        "appliedUpdated": 0,
+        "appliedCompleted": 4,
+        "failedCompleted": 0,
+        "duplicateFinals": 0,
+        "missingFinals": 0,
+        "frozen": 0
+      },
+      "mtMetrics": {
+        "requests": 15,
+        "completed": 4,
+        "aborted": 11,
+        "timeouts": 0,
+        "errors": 0
+      }
+    }
+  },
+  "overlayStability": {
+    "mounted": true,
+    "unmounted": true,
+    "listenerCleaned": true,
+    "nodesBefore": 5,
+    "nodesDuring": 5,
+    "noDomLeak": true
+  },
+  "memoryTrendMB": [
+    {
+      "label": "baseline-before-sessions",
+      "jsHeapUsedMB": 0.86,
+      "jsHeapTotalMB": 2.75,
+      "domNodes": 23
+    },
+    {
+      "label": "after-session-1",
+      "jsHeapUsedMB": 5.66,
+      "jsHeapTotalMB": 10.22,
+      "domNodes": 17
+    },
+    {
+      "label": "after-session-2",
+      "jsHeapUsedMB": 9.62,
+      "jsHeapTotalMB": 16.44,
+      "domNodes": 17
+    },
+    {
+      "label": "after-session-3",
+      "jsHeapUsedMB": 9.61,
+      "jsHeapTotalMB": 16.69,
+      "domNodes": 17
+    },
+    {
+      "label": "after-interrupted-session",
+      "jsHeapUsedMB": 8.25,
+      "jsHeapTotalMB": 20.44,
+      "domNodes": 17
+    },
+    {
+      "label": "after-recovered-session",
+      "jsHeapUsedMB": 9.64,
+      "jsHeapTotalMB": 21.44,
+      "domNodes": 17
+    }
+  ],
+  "status": "PASS",
+  "memoryLeakCheck": {
+    "heapAfterSession1MB": 5.66,
+    "heapAfterSession5MB": 9.64,
+    "heapGrowthMB": 3.98,
+    "stable": true
+  }
+}

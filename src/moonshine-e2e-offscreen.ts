@@ -21,9 +21,14 @@
 // y sondas tr-stats/tr-mem/tr-replay-last (tr-latest sí es superficie de
 // producto: la consume el popup).
 import {
-  Transcriber, ModelArch,
+  Transcriber,
 } from "@moonshine-ai/moonshine-wasm";
 import { pcm16BytesToFloat32 } from "./audio/pcm-decode.js";
+import {
+  createExtensionAssetReader,
+  loadLocalMoonshineTranscriber,
+  readLocalManifestJson,
+} from "./asr/local-moonshine-loader.js";
 import type {
   LineStarted, LineUpdated, LineTextChanged, LineCompleted, TranscriptErrorEvent,
 } from "@moonshine-ai/moonshine-wasm";
@@ -31,7 +36,9 @@ import type {
 // producto. Sin cambios en sus módulos; solo se instancian aquí.
 import { createTranslationScheduler } from "./shared/translation-scheduler.js";
 import { recheckGate } from "./shared/translation-recheck.js";
-import { ChromeTranslatorEngine } from "./translation/chrome-translator-engine.js";
+import { SubtitleStabilizer } from "./shared/subtitle-stabilizer.js";
+import { LocalTranslationEngine } from "./translation/local-translation-engine.js";
+import { BergamotWorkerBackend } from "./translation/bergamot-worker-backend.js";
 import {
   validateSttEvent, validateTranslationEvent,
   type SttEvent, type TranslationEvent,
@@ -46,7 +53,9 @@ type Phase = "IDLE" | "CAPTURING" | "STT" | "STOPPING";
 
 interface PcmStats {
   ctxRate: number | null; workletRate: number | null; trackChannels: number | null;
-  trackRate: number | null; frames: number; outOfOrder: number;
+  trackRate: number | null; inputRate: number | null; outputRate: number;
+  resampledFrames: number; resampledSamplesIn: number; resampledSamplesOut: number;
+  frames: number; outOfOrder: number;
   blocks: number; pcmSamples: number; pcmBytes: number; tailDropped: number; lateBlocks: number;
   maxAbs: number; sumAbs: number;
 }
@@ -81,6 +90,8 @@ let lastSeq = -1;
 let pcm: PcmStats = freshPcm();
 let stt: SttStats = freshStt();
 let batcher: any = null;
+let floatBatcher: any = null;
+let resampler: any = null;
 let lastError: string | null = null;
 
 // Serialización del ciclo de vida (START/STOP/STOP-STT/START-STT). Sin esta
@@ -149,6 +160,12 @@ const newId = (): string => (globalThis.crypto && (globalThis.crypto as any).ran
 let trEngine: any = null;
 let trEngineInstanceId: string | null = null;
 let trScheduler: any = null;
+const subtitleStabilizer = new SubtitleStabilizer({
+  maxSegmentChars: 200,
+  minPartialIntervalMs: 250,
+  minPartialCharDelta: 4,
+  maxContextSentences: 2,
+});
 let trActive = false;
 // Un solo `tr-recheck` en vuelo: availability + posible trInit son asíncronos y
 // dos clics concurrentes podrían crear dos motores o pisar la época del STOP.
@@ -221,13 +238,21 @@ function trFeed(recEv: { kind: string; id: string; text: string; audioMsFed: num
     }
     return;
   }
+  const stabilized = subtitleStabilizer.accept({
+    sessionId: runId,
+    lineId: String(recEv.id),
+    kind: recEv.kind as any,
+    text: String(recEv.text || ""),
+    nowMs: Date.now(),
+  });
+  if (!stabilized) return;
   const c = (trSeqByRun.get(runId) || 0) + 1;
   trSeqByRun.set(runId, c);
   const now = Date.now();
   const stt: SttEvent = {
     version: 1, type: "stt-event", sessionId: runId, seq: c,
     tSendMs: now, tWallMs: now, audioMsFed: Math.max(0, Math.round(recEv.audioMsFed)),
-    kind: recEv.kind as any, id: String(recEv.id), text: String(recEv.text).slice(0, 200),
+    kind: stabilized.kind, id: stabilized.lineId, text: stabilized.text.slice(0, 200),
   };
   const v = validateSttEvent(stt);
   if (!v.ok) return; // rechazo contado implícito: nunca entra al scheduler
@@ -284,6 +309,7 @@ function trOnEmit(ev: TranslationEvent): void {
 function freshPcm(): PcmStats {
   return {
     ctxRate: null, workletRate: null, trackChannels: null, trackRate: null,
+    inputRate: null, outputRate: 16000, resampledFrames: 0, resampledSamplesIn: 0, resampledSamplesOut: 0,
     frames: 0, outOfOrder: 0, blocks: 0, pcmSamples: 0, pcmBytes: 0,
     tailDropped: 0, lateBlocks: 0, maxAbs: 0, sumAbs: 0,
   };
@@ -496,6 +522,8 @@ async function startWorkletPath(): Promise<void> {
     const src16 = pcmCtx.createMediaStreamSource(mediaStream);
     workletNode = new AudioWorkletNode(pcmCtx, "svx-pcm-capture");
     batcher = new SvxAudio.PcmBatcher();
+    floatBatcher = new SvxAudio.Float32Batcher();
+    resampler = null;
     workletNode.port.onmessage = onFrame;
     src16.connect(workletNode);
     (globalThis as any).__e2ePcmSrc = src16; // evitar GC del nodo fuente
@@ -601,33 +629,62 @@ function observeBlock(buf: ArrayBuffer): void {
   }
 }
 
-function onFrame(ev: MessageEvent): void {  const m = ev.data;
+function onFrame(ev: MessageEvent): void {
+  const m = ev.data;
   if (!m || m.type !== "svx-pcm-frame") return;
   pcm.frames++;
-  if (pcm.workletRate === null) pcm.workletRate = m.sampleRate;
+  const frameRate = (typeof m.sampleRate === "number" && isFinite(m.sampleRate) && m.sampleRate > 0)
+    ? m.sampleRate
+    : (pcm.ctxRate || 16000);
+  if (pcm.workletRate === null) pcm.workletRate = frameRate;
+  if (pcm.inputRate === null) pcm.inputRate = frameRate;
   if (typeof m.seq === "number") {
     if (m.seq <= lastSeq) pcm.outOfOrder++;
     lastSeq = m.seq;
   }
-  let blocks: Array<{ seq: number; buffer: ArrayBuffer }> = [];
+  const rawSamples = m.samples as Float32Array;
+  let mono16k: Float32Array;
   try {
-    blocks = batcher.push(m.samples as Float32Array);
+    if (!resampler || resampler.inputRate !== frameRate) {
+      resampler = new SvxAudio.StreamingResampler(frameRate, 16000);
+    }
+    mono16k = resampler.push(rawSamples);
+    if (frameRate !== 16000) {
+      pcm.resampledFrames++;
+      pcm.resampledSamplesIn += rawSamples.length;
+      pcm.resampledSamplesOut += mono16k.length;
+    }
   } catch {
     return;
   }
-  for (const b of blocks) {
-    if (observeOnly) {
-      observeBlock(b.buffer);
-      continue;
+  if (observeOnly) {
+    let blocks: Array<{ seq: number; buffer: ArrayBuffer }> = [];
+    try {
+      blocks = batcher.push(mono16k);
+    } catch {
+      return;
     }
+    for (const b of blocks) observeBlock(b.buffer);
+    return;
+  }
+  let fBlocks: Array<{ seq: number; samples: Float32Array }> = [];
+  try {
+    fBlocks = floatBatcher.push(mono16k);
+  } catch {
+    return;
+  }
+  for (const b of fBlocks) {
     if (!feeding) {
       if (delivering) { pcm.lateBlocks++; }
       continue;
     }
-    const f32 = pcm16BytesToFloat32(b.buffer);
+    // Etapa 3A: ruta Float32 directa a Moonshine (sin cuantización redundante
+    // Float32 -> Int16 -> Float32). pcmBytes conserva la escala equivalente PCM16
+    // (2 B/muestra) para compatibilidad con telemetría existente.
+    const f32 = b.samples;
     pcm.blocks++;
     pcm.pcmSamples += f32.length;
-    pcm.pcmBytes += b.buffer.byteLength;
+    pcm.pcmBytes += f32.length * 2;
     for (let i = 0; i < f32.length; i++) {
       const a = Math.abs(f32[i]);
       pcm.sumAbs += a;
@@ -660,113 +717,76 @@ function onFrame(ev: MessageEvent): void {  const m = ev.data;
 // timeout/STOP/nuevo START destruye su instancia best-effort y no asigna nada.
 // Un timeout se señaliza como tr-unavailable (recuperable, STT sigue), nunca
 // como e2e-error (el control lo interpretaría como fin de run).
+// Etapa 4/5: Motor de traducción 100% local/offline (Bergamot WASM v0.4.5 +
+// Mozilla EN->ES v2.1 en Dedicated Worker). Cero dependencia de Chrome Translator API.
 async function trInit(runId0: string, epoch0: number): Promise<boolean> {
   const p0 = Date.now();
   const stale = (): boolean => runId !== runId0 || epoch0 !== trEpoch;
-  let av: string = "probe-failed";
+  const backend = new BergamotWorkerBackend();
   try {
-    const T: any = (globalThis as any).Translator;
-    av = T ? String(await trWithTimeout(
-      T.availability({ sourceLanguage: "en", targetLanguage: TR_TARGET }),
-      TR_AVAILABILITY_TIMEOUT_MS, "tr-timeout:availability")) : "no-surface";
-  } catch (e: any) {
-    const m = String((e && e.message) || e);
-    av = m.indexOf("tr-timeout:availability") === 0 ? "timeout:availability" : "probe-failed";
+    const workerUrl = chrome.runtime.getURL("translation/bergamot-worker.js");
+    const modelBaseUrl = chrome.runtime.getURL("vendor/mt/bergamot-enes-v21/");
+    await trWithTimeout(
+      backend.init(workerUrl, modelBaseUrl),
+      TR_CREATE_TIMEOUT_MS,
+      "tr-timeout:local-bergamot-init",
+    );
     trProbe = {
-      sourceLanguage: "en", targetLanguage: TR_TARGET,
-      availabilityState: av, timestamp: new Date(p0).toISOString(), durationMs: Date.now() - p0,
-      offscreenInstanceId: OFFSCREEN_INSTANCE_ID, epoch: epoch0,
-      timeoutMs: TR_AVAILABILITY_TIMEOUT_MS,
+      sourceLanguage: "en",
+      targetLanguage: TR_TARGET,
+      availabilityState: "available",
+      engineKind: "bergamot-wasm-v0.4.5-enes-v2.1",
+      timestamp: new Date(p0).toISOString(),
+      durationMs: Date.now() - p0,
+      offscreenInstanceId: OFFSCREEN_INSTANCE_ID,
+      epoch: epoch0,
     };
     trMemSample("post-availability-probe");
+    if (stale()) {
+      backend.destroy();
+      trLateDiscarded++;
+      return false;
+    }
+    const eng = new LocalTranslationEngine({
+      sourceLanguage: "en",
+      targetLanguage: TR_TARGET,
+      backend,
+      translateTimeoutMs: TR_TRANSLATE_TIMEOUT_MS,
+      abortPreviousInFlight: true,
+    });
+    if (trEngine && trEngine !== eng) {
+      try { trEngine.destroy(); } catch { /* best-effort */ }
+    }
+    trEngine = eng;
+    trEngineInstanceId = newId();
+    trScheduler = createTranslationScheduler(TR_TARGET, trEngine, trOnEmit);
+    trSchedulerId = newId();
+    trProbe.engineInstanceId = trEngineInstanceId;
+    trProbe.schedulerInstanceId = trSchedulerId;
+    trActive = true;
+    trAccepting = true;
+    trReplayEarly();
+    return true;
+  } catch (e: any) {
+    try { backend.destroy(); } catch { /* best-effort */ }
+    const m = String((e && e.message) || e);
+    trProbe = {
+      sourceLanguage: "en",
+      targetLanguage: TR_TARGET,
+      availabilityState: "unavailable",
+      engineKind: "bergamot-wasm-v0.4.5-enes-v2.1",
+      error: m.slice(0, 120),
+      timestamp: new Date(p0).toISOString(),
+      durationMs: Date.now() - p0,
+      offscreenInstanceId: OFFSCREEN_INSTANCE_ID,
+      epoch: epoch0,
+    };
     if (stale()) return false;
     trActive = false;
     trAccepting = false;
-    say("e2e-status", { stage: "tr-unavailable", availability: av, reason: "availability-timeout" });
+    say("e2e-status", { stage: "tr-unavailable", availability: "unavailable", reason: m.slice(0, 120) });
     return false;
   }
-  trProbe = {
-    sourceLanguage: "en", targetLanguage: TR_TARGET,
-    availabilityState: av, timestamp: new Date(p0).toISOString(), durationMs: Date.now() - p0,
-    offscreenInstanceId: OFFSCREEN_INSTANCE_ID, epoch: epoch0,
-    timeoutMs: TR_AVAILABILITY_TIMEOUT_MS,
-  };
-  trMemSample("post-availability-probe");
-  if (stale()) return false;
-  if (av === "available") {
-    // La promesa nativa no es cancelable: conservar su vía para destruir la
-    // instancia si resuelve tarde (ver abajo). El race solo deja de esperarla.
-    let createP: Promise<any> | null = null;
-    try {
-      try {
-        createP = ChromeTranslatorEngine.create({
-          sourceLanguage: "en", targetLanguage: TR_TARGET,
-          availabilityTimeoutMs: TR_AVAILABILITY_TIMEOUT_MS,
-          createTimeoutMs: TR_CREATE_TIMEOUT_MS,
-          translateTimeoutMs: TR_TRANSLATE_TIMEOUT_MS,
-        });
-      } catch (e: any) {
-        throw new Error("translator-create-failed:" + String((e && e.message) || e));
-      }
-      const eng: any = await trWithTimeout(
-        createP,
-        TR_CREATE_TIMEOUT_MS + TR_AVAILABILITY_TIMEOUT_MS + 1000, "tr-timeout:create-total");
-      if (stale()) {
-        try { eng.destroy(); } catch { /* best-effort */ }
-        trLateDiscarded++;
-        return false;
-      }
-      // Reemplazo limpio: un motor anterior (p. ej. tras stop-stt/start-stt)
-      // no puede quedar vivo sin dueño al asignar el nuevo.
-      if (trEngine && trEngine !== eng) {
-        try { trEngine.destroy(); } catch { /* best-effort */ }
-      }
-      trEngine = eng;
-      trEngineInstanceId = newId();
-      trScheduler = createTranslationScheduler(TR_TARGET, trEngine, trOnEmit);
-      trSchedulerId = newId();
-      trProbe.engineInstanceId = trEngineInstanceId;
-      trProbe.schedulerInstanceId = trSchedulerId;
-      trActive = true;
-      trAccepting = true;
-      trReplayEarly();
-      return true;
-    } catch (e: any) {
-      const m = String((e && e.message) || e);
-      // Vía tardía: si la creación resuelve tras el timeout, destruirla sin
-      // asignar y sin observar rechazos tardíos.
-      if (createP) {
-        void Promise.resolve(createP).then(
-          (late: any) => {
-            try { if (late && typeof late.destroy === "function") late.destroy(); } catch { /* best-effort */ }
-            trLateDiscarded++;
-          },
-          () => { /* rechazo tardío ya contabilizado; nada que observar */ },
-        );
-      }
-      if (stale()) return false;
-      trActive = false;
-      trAccepting = false;
-      // G4-P2: toda indisponibilidad (timeout en cualquier capa, cambio
-      // disponible→descargable entre sonda y creación, no disponible) es
-      // recuperable: STT sigue. Solo un fallo genuino e inesperado es e2e-error.
-      // (El engine envuelve: translator-create-failed:translator-timeout:create…
-      // y translator-availability-failed:translator-timeout:availability…).
-      if (m.includes("timeout:create") || m.includes("timeout:availability") ||
-          m.includes("translator-download-required") || m.includes("translator-unavailable")) {
-        say("e2e-status", { stage: "tr-unavailable", availability: av, reason: m.slice(0, 120) });
-        return false;
-      }
-      say("e2e-error", { stage: "tr-init", error: "tr-init-failed:" + m });
-      return false;
-    }
-  }
-  // No disponible: informativo (NO e2e-error: el control lo interpreta
-  // como fin de run). STT continúa sin traducción (recuperable).
-  trActive = false;
-  trAccepting = false;
-  say("e2e-status", { stage: "tr-unavailable", availability: av });
-  return false;
 }
 
 async function startStt(sampleKey: string): Promise<void> {
@@ -792,15 +812,21 @@ async function startStt(sampleKey: string): Promise<void> {
   say("e2e-status", { stage: "tr-load-start" });
   let loaded: any = null;
   try {
-    loaded = await Transcriber.load({
-      language: "en",
-      modelArch: (ModelArch as any).TinyStreaming,
-      onProgress: (_l: number, total: number | undefined) => {
-        if (typeof total === "number") bytesTotal = Math.max(bytesTotal, total);
-      },
+    // Etapa 3B: carga estrictamente offline vía TranscriberFromFiles desde el
+    // paquete local de la extensión (chrome-extension://). Sin fallback a CDN.
+    const modelBaseUrl = chrome.runtime.getURL("vendor/models/moonshine-tiny-streaming-en/");
+    const reader = createExtensionAssetReader(modelBaseUrl);
+    const manifest = await readLocalManifestJson(reader);
+    const localRes = await loadLocalMoonshineTranscriber({
+      manifest,
+      reader,
+      transcriberLoader: Transcriber as any,
     });
+    loaded = localRes.transcriber;
+    bytesTotal = localRes.totalBytes;
   } catch (e: any) {
-    throw new Error("moonshine-load-failed:" + String((e && e.message) || e));
+    const code = e && typeof e.code === "string" ? e.code + ":" : "";
+    throw new Error("moonshine-load-failed:" + code + String((e && e.message) || e));
   }
   // G4-P3: carga lenta (frío/descarga) resuelta tras STOP o START nuevo: no
   // asignar stream ni alimentar; liberar lo cargado y salir sin emitir.
@@ -907,7 +933,10 @@ function pcmSnapshot(): any {
 async function cleanup(full: boolean): Promise<any> {
   delivering = false;
   await new Promise((r) => setTimeout(r, 1500)); // gracia quanta en vuelo -> lateBlocks  pcm.tailDropped = 0;
-  try { if (batcher) pcm.tailDropped = batcher.pending(); } catch { /* noop */ }
+  try {
+    if (floatBatcher) pcm.tailDropped = floatBatcher.pending();
+    else if (batcher) pcm.tailDropped = batcher.pending();
+  } catch { /* noop */ }
   const res: any = { ctxClosed: null, lbClosed: null, tracksStopped: 0 };
   try {
     if (workletNode) { try { workletNode.disconnect(); } catch { /* noop */ } }
@@ -915,6 +944,8 @@ async function cleanup(full: boolean): Promise<any> {
   workletNode = null;
   (globalThis as any).__e2ePcmSrc = null;
   batcher = null;
+  floatBatcher = null;
+  resampler = null;
   try {
     if (bufSrc) { try { bufSrc.stop(); } catch { /* noop */ } try { bufSrc.disconnect(); } catch { /* noop */ } }
   } catch { /* noop */ }
@@ -975,6 +1006,7 @@ async function handleStart(msg: any): Promise<void> {
   trLastEvent = null;
   trLastStt = null;
   trLastSrcText = null;
+  subtitleStabilizer.reset(runId);
   trEarlyBySource = new Map();
   trLatStartIdx = trLat.length;
   trRingStartIdx = trRing.length;
@@ -1130,6 +1162,7 @@ async function handleStop(msg?: any): Promise<void> {
   trAccepting = false;
   trEarlyBySource = new Map();
   trLastSrcText = null;
+  subtitleStabilizer.reset(null);
   // Freeze INMEDIATO: el cleanup conserva 1,5 s de gracia para los bloques de
   // audio; sin congelar ahora, una traducción en vuelo que resuelve durante esa
   // ventana se emitía después del STOP (texto tardío sobre sesión detenida).

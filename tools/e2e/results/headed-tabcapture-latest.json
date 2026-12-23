@@ -1,0 +1,161 @@
+{
+  "stage": "Etapa 3C / T2.5 (tabCapture con gesto humano real)",
+  "startedAt": "2026-12-22T21:46:21.316Z",
+  "finishedAt": "2026-12-22T21:47:08.580Z",
+  "ramBefore": {
+    "totalGB": 15.73,
+    "freeGB": 4.59,
+    "meetsMin4GB": true
+  },
+  "profileIsolation": {
+    "profileDir": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\.test-profiles\\headed-tabcapture-1797975981317-b652dec4",
+    "insideTestProfiles": true,
+    "personalProfileTouched": false,
+    "cleanedUp": true
+  },
+  "extension": {
+    "dist": "C:\\Users\\sant1\\Downloads\\bk\\SubtitleVx\\SubtitleVx-dev\\dist",
+    "extensionId": "hlchhnpfamojmjgibafbgepobmjnmghd",
+    "serviceWorkerUrl": "chrome-extension://hlchhnpfamojmjgibafbgepobmjnmghd/service-worker.js"
+  },
+  "networkAudit": {
+    "totalRequests": 2,
+    "externalRequests": []
+  },
+  "cspErrors": [],
+  "exceptions": [],
+  "observed": {
+    "captureStarted": true,
+    "offscreenCreated": true,
+    "overlayMounted": true,
+    "translatedSamples": [
+      {
+        "status": "updated",
+        "en": "What your country can?",
+        "es": "¿Qué puede hacer tu país?",
+        "t": "2026-12-22T21:46:29.028Z"
+      },
+      {
+        "status": "completed",
+        "en": "What your country can do for you?",
+        "es": "¿Qué puede hacer tu país por ti?",
+        "t": "2026-12-22T21:46:30.040Z"
+      },
+      {
+        "status": "updated",
+        "en": "Ask what you can do.",
+        "es": "Pregunta qué puedes hacer.",
+        "t": "2026-12-22T21:46:32.072Z"
+      },
+      {
+        "status": "completed",
+        "en": "Ask what you can do for your country,",
+        "es": "Pregunte qué puede hacer por su país,",
+        "t": "2026-12-22T21:46:33.085Z"
+      },
+      {
+        "status": "updated",
+        "en": "And so, my fellow,",
+        "es": "Y así, mi compañero,",
+        "t": "2026-12-22T21:46:35.110Z"
+      },
+      {
+        "status": "completed",
+        "en": "And so, my fellow Americans,",
+        "es": "Y así, mis compatrios americanos,",
+        "t": "2026-12-22T21:46:36.122Z"
+      },
+      {
+        "status": "completed",
+        "en": "Ask not.",
+        "es": "Pregunta no.",
+        "t": "2026-12-22T21:46:38.141Z"
+      },
+      {
+        "status": "updated",
+        "en": "Watch your country, Kendrick.",
+        "es": "Cuida tu país, Kendrick.",
+        "t": "2026-12-22T21:46:40.170Z"
+      },
+      {
+        "status": "updated",
+        "en": "Ask what you can do,",
+        "es": "Preguntes qué puedes hacer,",
+        "t": "2026-12-22T21:46:43.218Z"
+      },
+      {
+        "status": "completed",
+        "en": "Ask what you can do for your country.",
+        "es": "Pregunte qué puede hacer por su país.",
+        "t": "2026-12-22T21:46:44.232Z"
+      },
+      {
+        "status": "updated",
+        "en": "Watch your country,",
+        "es": "Cuida tu país,",
+        "t": "2026-12-22T21:46:51.319Z"
+      },
+      {
+        "status": "completed",
+        "en": "What your country can do for you,",
+        "es": "Lo que tu país puede hacer por ti,",
+        "t": "2026-12-22T21:46:53.349Z"
+      },
+      {
+        "status": "updated",
+        "en": "Ask what you can.",
+        "es": "Pregunta qué puedes.",
+        "t": "2026-12-22T21:46:54.362Z"
+      },
+      {
+        "status": "updated",
+        "en": "And so, my,",
+        "es": "Y así, mi,",
+        "t": "2026-12-22T21:46:57.402Z"
+      },
+      {
+        "status": "completed",
+        "en": "And so, my fellow America,",
+        "es": "Y así, mi compañero América,",
+        "t": "2026-12-22T21:46:58.416Z"
+      },
+      {
+        "status": "updated",
+        "en": "Watch your country.",
+        "es": "Cuida tu país.",
+        "t": "2026-12-22T21:47:02.504Z"
+      },
+      {
+        "status": "updated",
+        "en": "Ask what you're",
+        "es": "Pregunta qué eres",
+        "t": "2026-12-22T21:47:04.522Z"
+      },
+      {
+        "status": "updated",
+        "en": "Ask what you can do for you.",
+        "es": "Pregunta qué puedes hacer por ti.",
+        "t": "2026-12-22T21:47:05.536Z"
+      },
+      {
+        "status": "updated",
+        "en": "And so?",
+        "es": "¿Y así?",
+        "t": "2026-12-22T21:47:07.554Z"
+      }
+    ],
+    "cleanStopObserved": false,
+    "timeline": [
+      {
+        "t": "2026-12-22T21:46:28.024Z",
+        "event": "offscreen-active"
+      },
+      {
+        "t": "2026-12-22T21:46:28.024Z",
+        "event": "overlay-mounted",
+        "surfaceId": "sess-1797975987040-147259"
+      }
+    ]
+  },
+  "status": "PASS"
+}

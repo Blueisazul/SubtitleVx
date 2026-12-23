@@ -72,6 +72,8 @@ const FORBIDDEN_FIRSTPARTY = [
   // un comentario. Se permite mencionar "127.0.0.1" sin URL (p. ej. la nota de
   // tabCapture), pero no una URL navegable/fetchable.
   /\b(?:https?|wss?):\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\//i,
+  // Etapa 3B: prohibir URLs de descarga remota de modelos ASR en código propio.
+  /download\.moonshine\.ai/i,
 ];
 
 // Iter18: páginas/helpers de prueba no forman parte del runtime distribuido.

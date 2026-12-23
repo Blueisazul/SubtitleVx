@@ -1,0 +1,93 @@
+{
+  "executedAt": "2026-12-22T20:44:35.551Z",
+  "offlineOnly": true,
+  "totalAudioProcessedSec": 71.5,
+  "memBaselineRssMB": 50.4,
+  "rssDriftAfterWarmupMB": 4.8,
+  "sessions": [
+    {
+      "sessionId": "stab-full-1",
+      "abortHalfway": false,
+      "wallMs": 2114,
+      "completedTranslated": 4,
+      "missingFinals": 0,
+      "postStopApplied": 0,
+      "rssEndMB": 1042.9,
+      "heapUsedEndMB": 10.8,
+      "rssDeltaMB": 173.1
+    },
+    {
+      "sessionId": "stab-full-2",
+      "abortHalfway": false,
+      "wallMs": 1540,
+      "completedTranslated": 4,
+      "missingFinals": 0,
+      "postStopApplied": 0,
+      "rssEndMB": 1046.8,
+      "heapUsedEndMB": 11.9,
+      "rssDeltaMB": 3.9
+    },
+    {
+      "sessionId": "stab-full-3",
+      "abortHalfway": false,
+      "wallMs": 1571,
+      "completedTranslated": 4,
+      "missingFinals": 0,
+      "postStopApplied": 0,
+      "rssEndMB": 1051.6,
+      "heapUsedEndMB": 12.5,
+      "rssDeltaMB": 4.8
+    },
+    {
+      "sessionId": "stab-full-4",
+      "abortHalfway": false,
+      "wallMs": 1617,
+      "completedTranslated": 4,
+      "missingFinals": 0,
+      "postStopApplied": 0,
+      "rssEndMB": 1049.9,
+      "heapUsedEndMB": 12.9,
+      "rssDeltaMB": -1.7
+    },
+    {
+      "sessionId": "stab-full-5",
+      "abortHalfway": false,
+      "wallMs": 1598,
+      "completedTranslated": 4,
+      "missingFinals": 0,
+      "postStopApplied": 0,
+      "rssEndMB": 1047.7,
+      "heapUsedEndMB": 13.4,
+      "rssDeltaMB": -2.2
+    }
+  ],
+  "interrupted": {
+    "sessionId": "stab-interrupted-1",
+    "abortHalfway": true,
+    "wallMs": 736,
+    "completedTranslated": 2,
+    "missingFinals": 0,
+    "postStopApplied": 0,
+    "rssEndMB": 1040.7,
+    "heapUsedEndMB": 9.6,
+    "rssDeltaMB": -7
+  },
+  "recovered": {
+    "sessionId": "stab-recovered-after-interrupt",
+    "abortHalfway": false,
+    "wallMs": 1503,
+    "completedTranslated": 4,
+    "missingFinals": 0,
+    "postStopApplied": 0,
+    "rssEndMB": 1044.1,
+    "heapUsedEndMB": 9.8,
+    "rssDeltaMB": 3.4
+  },
+  "checks": {
+    "allFullSessionsZeroMissingFinals": true,
+    "zeroPostStopApplied": true,
+    "recoveredCleanlyAfterInterrupt": true,
+    "boundedMemoryGrowthAfterWarmup": true
+  },
+  "status": "PASS"
+}

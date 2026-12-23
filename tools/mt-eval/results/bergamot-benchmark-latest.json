@@ -1,0 +1,60 @@
+{
+  "executedAt": "2026-12-22T20:17:35.724Z",
+  "offlineOnly": true,
+  "engine": "bergamot-translator@v0.4.5",
+  "model": "mozilla/firefox-translations-models en->es v1.0 (tiny, int8)",
+  "license": "MPL-2.0",
+  "wasmInitMs": 18,
+  "modelLoadMs": 58,
+  "totalLoadMs": 76,
+  "latencyMs": {
+    "min": 8.7,
+    "avg": 19.36,
+    "p95": 26.74,
+    "max": 26.74
+  },
+  "memoryMB": {
+    "rssStart": 35.7,
+    "rssEnd": 263.9,
+    "rssDelta": 228.2,
+    "heapUsedEnd": 6.7
+  },
+  "translations": [
+    {
+      "id": "jfk-recognized",
+      "en": "And so my fellow America, Ask not. What your country can do for you? Ask what you can do for your country.",
+      "es": "Y así mi coma América, no pregáselo. Qué puede hacer tu país por ti? Pregíme qué puede hacer por su país.",
+      "ms": 26.74
+    },
+    {
+      "id": "jfk-clean",
+      "en": "And so, my fellow Americans: ask not what your country can do for you — ask what you can do for your country.",
+      "es": "Y así, mis comunífamericanos: no pregáis qué puede hacer vuestro país por vosotros, pregáis qué puedes hacer por tu país.",
+      "ms": 25.82
+    },
+    {
+      "id": "tech-subtitles",
+      "en": "This is a speech recognition test for SubtitleVx. Our goal is real time subtitles without any server.",
+      "es": "Esta es una prueba de reconocimiento de voz para SubtitleVx. Nuestro objetivo es subtítulos en tiempo real sin ningún servidor.",
+      "ms": 18.91
+    },
+    {
+      "id": "meeting-phrase",
+      "en": "We need to deploy the service today without any downtime, and please verify the audio pipeline first.",
+      "es": "Tenemos que desplegar el servicio hoy sin ningún tiempo de intempe, y por favor verifique la tubería de audio primero.",
+      "ms": 18.24
+    },
+    {
+      "id": "idiom-conversation",
+      "en": "That makes a lot of sense, let's get straight to the point before we run out of time.",
+      "es": "Eso tiene mucho sentido, vamos directo al grano antes de que nos quedemos sin tiempo.",
+      "ms": 17.74
+    },
+    {
+      "id": "short-partial",
+      "en": "Thank you for listening to this test recording.",
+      "es": "Gracias por escuchar esta grabación de prueba.",
+      "ms": 8.7
+    }
+  ]
+}
